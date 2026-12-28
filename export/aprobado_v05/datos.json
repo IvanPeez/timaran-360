@@ -1,0 +1,36 @@
+{
+ "medidas_mm": {
+  "alto": 110,
+  "ancho": 65,
+  "fondo": 40,
+  "tapa": 24,
+  "panel_ancho": 53,
+  "panel_alto": 22
+ },
+ "colores": [
+  {
+   "id": "azul",
+   "nombre": "Azul"
+  },
+  {
+   "id": "negro",
+   "nombre": "Negro"
+  },
+  {
+   "id": "rosa",
+   "nombre": "Rosa"
+  },
+  {
+   "id": "cristal-dorado",
+   "nombre": "Cristal con tapa dorada"
+  },
+  {
+   "id": "cristal-plata",
+   "nombre": "Cristal con tapa plateada"
+  },
+  {
+   "id": "humo",
+   "nombre": "Humo"
+  }
+ ]
+}

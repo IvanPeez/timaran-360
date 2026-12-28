@@ -1,0 +1,92 @@
+{
+  "unidad": "mm",
+  "nota": "Milimetros. confirmado true = medido por el usuario. Ancho y fondo maximos incluyen las puntas.",
+  "alto_total_con_tapa": { "valor": 110, "confirmado": true },
+  "alto_vidrio_sin_tapa": { "valor": 81.5, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "ancho_maximo": { "valor": 65, "confirmado": true, "origen": "medida del usuario; aceptada al aprobar la fase 1" },
+  "fondo_maximo": { "valor": 40, "confirmado": true, "origen": "medida del usuario; aceptada al aprobar la fase 1" },
+  "tapa_diametro": { "valor": 24, "confirmado": true, "origen": "rango medido 23 a 24; las fotos dan 24,2" },
+  "tapa_alto": { "valor": 28.5, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "panel_frontal_ancho": { "valor": 53, "confirmado": true },
+  "panel_frontal_alto": { "valor": 22, "confirmado": true },
+  "saliente_puntas": { "valor": 1.5, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "panel_profundidad": { "valor": 2.6, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "panel_borde_inferior_z": { "valor": 31.4, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "panel_radio_esquina": { "valor": 1.5, "confirmado": false, "origen": "estimado desde fotos" },
+  "base_radio_canto": { "valor": 1.8, "confirmado": false, "origen": "estimado desde fotos" },
+  "tapa_bisel": { "valor": 0.5, "confirmado": false, "origen": "estimado desde fotos" },
+  "exponente_planta": { "valor": 3.2, "confirmado": false, "origen": "estimado desde fotos", "nota": "Sin unidad. 2 = elipse, mayor = mas rectangular." },
+  "perfil_hombro": {
+    "confirmado": false,
+    "origen": "estimado desde fotos corregidas de perspectiva",
+    "nota": "Superficie sin puntas. Columnas: z, semiancho, semifondo, exponente. Debajo de la ultima fila la seccion es constante.",
+    "valor": [
+      [81.5, 11, 11, 2],
+      [80.2, 11.1, 11.1, 2],
+      [79, 11.8, 11.8, 2.05],
+      [77.4, 17.5, 13.8, 2.3],
+      [74.5, 22.8, 15.4, 2.7],
+      [71.8, 25.6, 16.4, 2.8],
+      [65, 29.7, 17.9, 3.1],
+      [58, 31, 18.5, 3.2]
+    ]
+  },
+  "puntas_paso": { "valor": 7.4, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "panel_ancho_pared": { "valor": 0.9, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "vidrio_grosor_pared": { "valor": 4, "confirmado": false, "origen": "estimado desde fotos" },
+  "vidrio_grosor_base": { "valor": 9, "confirmado": false, "origen": "estimado desde fotos" },
+  "puntas_filas_z": {
+    "valor": [2, 9.4, 16.8, 24.1, 31.4, 38.7, 46.1, 53.4, 59.9, 66.5, 71.8, 75.4],
+    "confirmado": false,
+    "origen": "estimado desde fotos corregidas de perspectiva",
+    "nota": "Limites de cada fila. 9 filas de piramides, facetas del hombro y fila pequena."
+  },
+  "puntas_columnas_x": {
+    "valor": [0, 6.1, 12.25, 18.4, 26.5],
+    "confirmado": false,
+    "origen": "estimado desde fotos corregidas de perspectiva",
+    "nota": "Limites de columna en media cara delantera o trasera. Los laterales llevan 3 columnas."
+  },
+  "puntas_saliente_hombro": {
+    "valor": [1.4, 1.1],
+    "confirmado": false,
+    "origen": "estimado desde fotos corregidas de perspectiva",
+    "nota": "Facetas alargadas y fila pequena."
+  },
+  "puntas_altura_cima_hombro": { "valor": 0.36, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva", "nota": "Sin unidad: posicion de la cima de la faceta alargada dentro de su fila." },
+  "panel_fondo_curvatura": { "valor": 3.1, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva", "nota": "Cuanto retrocede el panel en sus extremos laterales." },
+  "interior_radio_cuello": { "valor": 7.5, "confirmado": false, "origen": "no se ve con claridad en las fotos; proporcion habitual" },
+  "interior_radio_fondo": { "valor": 4, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "hoyuelo_diametro": { "valor": 3.55, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "hoyuelo_profundidad": { "valor": 0.9, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "hoyuelo_paso_z": { "valor": 4.5, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "hoyuelo_filas": { "valor": 6, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "hoyuelo_columnas": { "valor": 20, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "tapa_sup_anillos": {
+    "valor": [
+      [1, 0],
+      [7, 4.57],
+      [13, 9.1]
+    ],
+    "confirmado": false,
+    "origen": "estimado desde fotos corregidas de perspectiva",
+    "nota": "Cantidad y radio de cada anillo de hoyuelos de la cara superior."
+  },
+  "tapa_abombado": { "valor": 0.4, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "valvula_radio_collar": { "valor": 7.3, "confirmado": false, "origen": "no se ve con claridad en las fotos; proporcion habitual" },
+  "valvula_radio_cuerpo": { "valor": 3.6, "confirmado": false, "origen": "no se ve con claridad en las fotos; proporcion habitual" },
+  "valvula_borde_inferior_z": { "valor": 64, "confirmado": false, "origen": "no se ve con claridad en las fotos; proporcion habitual" },
+  "tubo_diametro": { "valor": 1.4, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "tubo_recorrido": {
+    "valor": [
+      [0, 66],
+      [-1, 58],
+      [-3.7, 48.7],
+      [-10.3, 25.6],
+      [-17.5, 10.6]
+    ],
+    "confirmado": false,
+    "origen": "estimado desde fotos corregidas de perspectiva",
+    "nota": "Puntos x, z; y = 0. Baja y se inclina hacia la izquierda vista de frente."
+  }
+}

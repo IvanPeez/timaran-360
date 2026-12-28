@@ -1,0 +1,23 @@
+{
+  "nota": "Silueta: [y, x izquierda, x derecha] en pixeles. 'valle' = superficie entre puntas; 'punta' = extremo.",
+  "silueta": {
+    "cuello bajo la tapa": { "frente": [520, 352, 535], "lado": [381, 386, 562] },
+    "anillo del cuello": { "frente": [532, 350, 539], "lado": [396, 376, 567] },
+    "hombro alto": { "frente": [545, 305, 590], "lado": [408, 360, 582] },
+    "fila pequena, punta": { "frente": [574, 241, 643], "lado": [438, 337, 605] },
+    "valle bajo fila pequena": { "frente": [592, 238, 652], "lado": [449, 341, 603] },
+    "facetas hombro, punta": { "frente": [622, 204, 679], "lado": [484, 319, 623] },
+    "valle bajo facetas": { "frente": [645, 202, 681], "lado": [511, 326, 606] },
+    "fila 1, punta": { "frente": [676, 187, 697], "lado": [536, 313, 628] },
+    "valle fila 1": { "frente": [704, 192, 690], "lado": [575, 327, 612] },
+    "fila 2, punta": { "frente": [732, 184, 698], "lado": [603, 315, 625] },
+    "fila 9, punta": { "frente": [1115, 193, 681], "lado": [1005, 323, 607] }
+  },
+  "frontal": {
+    "panel sup izq": { "uv": [226, 769], "fuera": 0 }, "panel sup der": { "uv": [650, 771], "fuera": 0 },
+    "panel sup centro": { "uv": [440, 773], "fuera": 0 },
+    "panel inf centro": { "uv": [440, 948], "fuera": 0 }, "panel inf der": { "uv": [650, 946], "fuera": 0 },
+    "fila bajo panel": { "uv": [437, 1006] }, "fila 7-8": { "uv": [437, 1064] }, "fila 8-9": { "uv": [437, 1121] }, "borde pie": { "uv": [437, 1177] },
+    "valle fila 1-2": { "uv": [440, 714] }, "valle sobre fila 1": { "uv": [440, 652] }
+  }
+}

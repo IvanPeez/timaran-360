@@ -1,0 +1,19 @@
+# Entorno del conector de Blender: es propio de cada equipo
+.mcp-blender/
+# Se regenera con los scripts 40 y 41 (los modelos aprobados estan en web/modelos y export/aprobado_*)
+export/final/
+blender/envase_ar_trabajo.blend
+*.blend1
+*.blend2
+__pycache__/
+# Web
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+# Ajustes locales
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+.DS_Store

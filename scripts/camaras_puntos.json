@@ -1,0 +1,7 @@
+{
+  "nota": "Pixeles leidos en las fotos (900 x 1600) para calcular su camara. tapa_sup/tapa_inf: extremos izquierdo y derecho del borde. sup_centro/inf_centro: altura del borde en el centro. pie: extremos x del apoyo. pie_y: punto mas bajo. max: extremos x con puntas. circulo: izquierda, derecha, arriba, abajo de la cara superior de la tapa.",
+  "frente": { "foto": "01-frente.jpg", "vista": [0, -1], "tapa_sup": [[343, 264], [547, 266]], "sup_centro": 251, "tapa_inf": [[342, 510], [540, 513]], "inf_centro": 517, "pie": [205, 667], "pie_y": 1187, "max": [185, 698] },
+  "lado": { "foto": "02-lado.jpg", "vista": [-1, 0], "tapa_sup": [[371, 126], [573, 126]], "sup_centro": 108, "tapa_inf": [[373, 373], [570, 375]], "inf_centro": 379, "pie": [337, 596], "pie_y": 1077, "max": [313, 627] },
+  "atras": { "foto": "03-atras.jpg", "vista": [0, 1], "tapa_sup": [[366, 126], [568, 126]], "sup_centro": 108, "tapa_inf": [[370, 376], [566, 376]], "inf_centro": 381, "pie": [238, 687], "pie_y": 1034, "max": [217, 713] },
+  "arriba": { "foto": "04-arriba.jpg", "vista": [0, -0.2], "circulo": [[329, 714], [563, 714], [447, 600], [447, 832]], "max": [217, 678], "max_y": [625, 898] }
+}

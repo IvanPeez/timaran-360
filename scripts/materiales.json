@@ -1,0 +1,29 @@
+{
+ "nota": "Colores medidos en las fotos. El tinte es la parte de luz (lineal) que deja pasar cada capa de vidrio pintado, por altura en mm.",
+ "vidrio_tinte": [
+  [2.0, 0.89, 0.9, 0.97],
+  [14.0, 0.867, 0.872, 0.97],
+  [26.0, 0.831, 0.845, 0.96],
+  [36.0, 0.655, 0.667, 0.95],
+  [46.0, 0.496, 0.535, 0.93],
+  [58.0, 0.451, 0.491, 0.92],
+  [70.0, 0.402, 0.464, 0.9],
+  [81.0, 0.33, 0.36, 0.88]
+ ],
+ "vidrio_ior": 1.5,
+ "vidrio_canto_mm": 0.35,
+ "tapa_color": [0.004, 0.004, 0.006],
+ "tapa_rugosidad": 0.06,
+ "valvula_color": [0.8, 0.8, 0.82],
+ "valvula_rugosidad": 0.35,
+ "tubo_color": [0.9, 0.9, 0.93],
+ "tubo_rugosidad": 0.25,
+ "variantes": {
+  "azul": {"nombre": "Azul", "tinte": null},
+  "negro": {"nombre": "Negro", "opaco": [0.005, 0.005, 0.006], "tapa": [[0.004, 0.004, 0.005], 0, 0.1]},
+  "rosa": {"nombre": "Rosa", "tinte": [[2, 0.95, 0.72, 0.8], [16, 0.955, 0.79, 0.85], [30, 0.96, 0.86, 0.89], [55, 0.96, 0.86, 0.89], [70, 0.955, 0.8, 0.86], [81, 0.95, 0.72, 0.8]], "tapa": [[0.84, 0.45, 0.56], 1, 0.16], "sombra": [1.0, 0.74, 0.82], "interior": [0.9, 0.62, 0.7], "plastico": [0.72, 0.5, 0.56], "fuerza": 0.95},
+  "cristal-dorado": {"nombre": "Cristal con tapa dorada", "horneado": "cristal", "tapa": [[0.95, 0.72, 0.05], 1, 0.12], "tinte": [[2, 0.97, 0.97, 0.975], [81, 0.97, 0.97, 0.975]], "sombra": [0.98, 0.99, 1.0], "interior": [0.88, 0.88, 0.9], "plastico": [0.7, 0.7, 0.73], "fuerza": 0.85, "contorno": 1.5, "sombra_minima": 0.3, "atras": 0.55},
+  "cristal-plata": {"nombre": "Cristal con tapa plateada", "horneado": "cristal", "tapa": [[0.9, 0.9, 0.92], 1, 0.12], "tinte": [[2, 0.97, 0.97, 0.975], [81, 0.97, 0.97, 0.975]], "sombra": [0.98, 0.99, 1.0], "interior": [0.88, 0.88, 0.9], "plastico": [0.7, 0.7, 0.73], "fuerza": 0.85, "contorno": 1.5, "sombra_minima": 0.3, "atras": 0.55},
+  "humo": {"nombre": "Humo", "tinte": [[2, 0.96, 0.96, 0.96], [22, 0.95, 0.945, 0.94], [34, 0.82, 0.8, 0.78], [46, 0.66, 0.635, 0.61], [58, 0.52, 0.49, 0.465], [70, 0.44, 0.415, 0.39], [81, 0.34, 0.32, 0.3]], "tapa": [[0.58, 0.53, 0.53], 1, 0.16], "sombra": [0.95, 0.91, 0.87], "interior": [0.74, 0.72, 0.7], "plastico": [0.55, 0.53, 0.51]}
+ }
+}
