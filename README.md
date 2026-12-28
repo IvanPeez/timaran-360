@@ -6,8 +6,9 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 
 ## Estado (28 de diciembre de 2026)
 - Modelo 3D: fases 1 a 5 aprobadas. Última versión: `blender/envase_v05.blend`, con seis colores.
-- Página de prueba con colores, medidas y botón de AR: aprobada, en `web/`. Copia intacta en `export/aprobado_v05/`.
-- Aplicación web: brief escrito, **pendiente de aprobación**. Lo siguiente es la fase W1 de `PROJECT_BRIEF.md`.
+- Página de prueba con colores, medidas y botón de AR: aprobada. Copia intacta en `export/aprobado_v05/`.
+- Aplicación web: brief aprobado. Fase W1 (base Astro en `web/`) hecha, **pendiente de aprobación**. Sigue W2, la interfaz de paneles de vidrio.
+- "Envase 01" es un nombre provisional. El identificador `envase-01` forma parte del enlace del QR: hay que fijarlo antes de imprimir.
 - Sin probar en AR: los colores nuevos en iPhone y todo en Android.
 - Nada está publicado.
 
@@ -16,7 +17,13 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 2. Descarga el proyecto: `gh repo clone IvanPeez/timaran-360`
 3. Abre la carpeta en Claude Code y escribe: "Lee README.md, CLAUDE.md y PROJECT_BRIEF.md y dime en qué vamos."
 
-Ver la página actual: `python -m http.server 8792 --bind 127.0.0.1 --directory web` y abrir http://127.0.0.1:8792
+Ver la aplicación: `cd web`, la primera vez `npm install`, luego `npm run dev`, y abrir http://localhost:4321
+
+## Sumar un envase
+1. Modelos en `web/public/modelos/<id>/<color>.glb` y `.usdz`.
+2. Datos en `web/src/content/envases/<id>.json`: nombre, orden, medidas y colores.
+
+`scripts/42_preparar_web.py` escribe los modelos, las medidas y los nombres de color. Se editan a mano el nombre del envase, las muestras y la luz de la escena.
 
 Antes de empezar a trabajar: `git pull`. Al terminar: guardar los cambios con un commit y `git push`. Los archivos `.blend` no se pueden combinar, así que conviene no editarlos en los dos equipos a la vez.
 

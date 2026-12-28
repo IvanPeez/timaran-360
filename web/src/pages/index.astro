@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Visor from '../components/Visor.astro';
+const [envase] = (await getCollection('envases')).sort((a, b) => b.data.orden - a.data.orden); // el ultimo publicado
+---
+<Base titulo="Timarán 360°" descripcion="Envases de Distribuciones Timarán en 3D y a tamaño real sobre tu mesa.">
+  <Visor envase={envase} />
+</Base>

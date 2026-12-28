@@ -1,0 +1,92 @@
+{
+ "nombre": "Envase 01",
+ "orden": 1,
+ "medidas_mm": {
+  "alto": 110,
+  "ancho": 65,
+  "fondo": 40,
+  "tapa": 24,
+  "panel_ancho": 53,
+  "panel_alto": 22
+ },
+ "colores": [
+  {
+   "id": "azul",
+   "muestra": [
+    "#0d0d10",
+    "#4b50d8",
+    "#dcdcf4"
+   ],
+   "escena": [
+    "#a9abc9",
+    "#4a4b63"
+   ],
+   "nombre": "Azul"
+  },
+  {
+   "id": "negro",
+   "muestra": [
+    "#000000",
+    "#17171a",
+    "#2b2b30"
+   ],
+   "escena": [
+    "#b3b0aa",
+    "#4d4b48"
+   ],
+   "nombre": "Negro"
+  },
+  {
+   "id": "rosa",
+   "muestra": [
+    "#a8607a",
+    "#eb9bb6",
+    "#f3bccd"
+   ],
+   "escena": [
+    "#cbb0b8",
+    "#5e4b52"
+   ],
+   "nombre": "Rosa"
+  },
+  {
+   "id": "cristal-dorado",
+   "muestra": [
+    "#c9a915",
+    "#eef0f2",
+    "#d9dde2"
+   ],
+   "escena": [
+    "#a3a496",
+    "#47483f"
+   ],
+   "nombre": "Cristal con tapa dorada"
+  },
+  {
+   "id": "cristal-plata",
+   "muestra": [
+    "#8d9096",
+    "#eef0f2",
+    "#d9dde2"
+   ],
+   "escena": [
+    "#9aa3ab",
+    "#42484e"
+   ],
+   "nombre": "Cristal con tapa plateada"
+  },
+  {
+   "id": "humo",
+   "muestra": [
+    "#6d6564",
+    "#6b645e",
+    "#e6e3df"
+   ],
+   "escena": [
+    "#bdb5aa",
+    "#544f49"
+   ],
+   "nombre": "Humo"
+  }
+ ]
+}

@@ -36,8 +36,11 @@ Lineamientos completos en `PROJECT_BRIEF.md`. Las reglas de arriba siguen vigent
 
 ## Instalación inicial (fase W1, con aprobación)
 - `npm create astro@latest`, `npm i gsap @google/model-viewer`.
-- Skills del proyecto: `npx skills add emilkowalski/skills` · `npx skills add pbakaus/impeccable` · `npx skills add Leonxlnx/taste-skill --skill "design-taste-frontend"` · `npx skills add blader/humanizer` · `npx modern-web-guidance@latest install`.
+- Skills del proyecto: `npx skills add emilkowalski/skills` · `npx skills add pbakaus/impeccable` · `npx skills add blader/humanizer`.
 - `npx -y skills add guillaumemeyer/watermarks-remover --skill remove-ai-marks --agent claude-code`: necesita su servicio activo (`docker compose up -d` o `make serve`). Se usa antes de publicar.
+
+- Modern Web Guidance se consulta sin instalar: `npx -y modern-web-guidance@latest search "tema" --telemetry=false`.
+- **No instalar `design-taste-frontend` (taste-skill):** el registro skills.sh la marca como riesgo critico (posible malware). Se retiro el 28-12-2026 sin ejecutarla.
 
 ## Reglas web
 - Una fase W a la vez; mostrar capturas de celular y escritorio y esperar aprobación.
@@ -46,4 +49,4 @@ Lineamientos completos en `PROJECT_BRIEF.md`. Las reglas de arriba siguen vigent
 - Primero celular. Animar solo `transform` y `opacity`. Respetar `prefers-reduced-motion`.
 - Cada panel cumple una función. No mostrar opciones que todavía no existen.
 - No inventar envases, precios, capacidades ni textos de producto.
-- Antes de cerrar cada fase: Taste (dirección visual), Emil (movimiento), Impeccable (jerarquía) y Humanizer (textos). Consultar Modern Web Guidance antes de usar APIs modernas de CSS o JS.
+- Antes de cerrar cada fase: Emil (movimiento), Impeccable (jerarquía) y Humanizer (textos). Consultar Modern Web Guidance antes de usar APIs modernas de CSS o JS.
