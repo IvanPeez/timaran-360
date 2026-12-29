@@ -9,6 +9,9 @@ __pycache__/
 # Web
 node_modules/
 dist/
+dist-paginas/
+# AR de iPhone con panel, 76 MB: se crea con npm run panel-ar
+web/public/modelos/*/panel/
 .astro/
 .env
 .env.*

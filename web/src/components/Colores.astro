@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { colores: CollectionEntry<'envases'>['data']['colores'] }
+const { colores } = Astro.props;
+---
+<fieldset>
+  <legend class="solo-lector">Color del envase</legend>
+  {colores.map((c, i) => (
+    <label title={c.nombre}>
+      <input type="radio" name="color" value={c.id} checked={i === 0} />
+      <i style={`--t:${c.muestra[0]};--a:${c.muestra[1]};--b:${c.muestra[2]}`}></i>
+      <span>{c.nombre}</span>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  /* Celular: una fila; el nombre elegido se lee en el titulo de la tarjeta. */
+  fieldset { border: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  label { position: relative; min-height: var(--tap); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  i { width: var(--s6); height: var(--s6); border-radius: 50%; border: 1px solid var(--glass-line); background: linear-gradient(var(--t) 34%, var(--a) 34%, var(--b)); transition: transform var(--dur-press) var(--ease-out); }
+  label:active i { transform: scale(.94); }
+  input:checked + i { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  input:focus-visible + i { outline: 3px solid var(--color-fg); outline-offset: 3px; }
+  span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* Escritorio: tres por fila, con su nombre. */
+  @media (min-width: 1100px) {
+    fieldset { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s1); }
+    label { align-content: start; gap: var(--s2); padding-top: var(--s1); }
+    i { width: var(--s7); height: var(--s7); }
+    span { position: static; width: auto; height: auto; clip-path: none; font-size: var(--fs-small); line-height: 1.15; text-align: center; text-wrap: balance; color: var(--color-fg-2); }
+    :checked ~ span { color: var(--color-fg); }
+  }
+  @media (prefers-reduced-motion: reduce) { i { transition: none; } }
+</style>

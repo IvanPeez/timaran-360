@@ -1,0 +1,10 @@
+{
+ "entrada": "53deg 76deg 0.36m",
+ "reposo": "28deg 76deg 0.36m",
+ "objetivo": "0m 0.053m 0m",
+ "minimo": "auto 5deg 0.18m",
+ "maximo": "auto 95deg 0.6m",
+ "campo": "26deg",
+ "sombra": 0.7,
+ "suavidad": 0.9
+}

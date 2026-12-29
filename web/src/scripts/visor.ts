@@ -1,18 +1,23 @@
 import '@google/model-viewer';
 import type { ModelViewerElement } from '@google/model-viewer';
+import camara from '../datos/camara.json';
+import { enlaceCotizar } from '../datos/contacto';
+import { cm } from '../datos/formato';
+import { RAIZ, enlaceEnvase } from '../datos/ruta';
+import { mostrarEscala } from './escala';
+import { focal } from './fijar';
 
 type V3 = [number, number, number];
-interface Color { id: string; nombre: string; escena: [string, string] }
-interface Datos { id: string; medidas: Record<'alto' | 'ancho' | 'fondo', number>; colores: Color[] }
+interface Color { id: string; nombre: string; luz: string }
+interface Datos { id: string; nombre: string; ml?: number; medidas: Record<'alto' | 'ancho' | 'fondo', number>; colores: Color[] }
 interface Linea { p: string; q: string; trazos: SVGLineElement[] }
 
-const cm = (mm: number) => (mm / 10).toLocaleString('es', { maximumFractionDigits: 1 }) + ' cm';
 const pos = (p: V3) => p.map((q) => q / 1000 + 'm').join(' ');
 const limitar = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 
 /** Lineas de medida ancladas al espacio del envase. Pasan solas al lado que mira a la camara. */
 function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Datos['medidas']) {
-  const svg = escena.querySelector<SVGSVGElement>('#lineas')!;
+  const svg = escena.querySelector<SVGSVGElement>('#lineas')!, app = escena.closest<HTMLElement>('.app')!;
   const x = medidas.ancho / 2, z = medidas.fondo / 2, y = medidas.alto;
   const aire = 8, tope = 2.5; // mm entre el envase y la linea, y medio largo del remate
   const puntos: { e: HTMLElement; mm: V3 }[] = [];
@@ -33,9 +38,9 @@ function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Dat
     const pares: [V3, V3][] = [[a, b], [mas(a, -tope), mas(a, tope)], [mas(b, -tope), mas(b, tope)]];
     const bordes = pares.map(() => trazo('borde')); // contorno oscuro: la linea se lee sobre cualquier fondo
     const lineas: Linea[] = pares.map(([p, q], i) => ({ p: punto(p), q: punto(q), trazos: [bordes[i], trazo('')] }));
-    const et = document.createElement('div'); et.className = 'cota oculto'; et.setAttribute('aria-hidden', 'true');
+    const et = document.createElement('div'); et.className = 'cota oculto tenue'; et.setAttribute('aria-hidden', 'true');
     et.innerHTML = `<small>${nombre}</small> ${cm(valor)}`; escena.append(et);
-    return { et, lineas, baja };
+    return { et, lineas, baja, w: 0, h: 0 };
   };
   const cotas = [
     cota('Alto', y, [-x - aire, 0, z + aire / 2], [-x - aire, y, z + aire / 2], [1, 0, 0], false),
@@ -43,7 +48,9 @@ function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Dat
     cota('Fondo', medidas.fondo, [x + aire, 0, z], [x + aire, 0, -z], [1, 0, 0], true),
   ];
 
-  let ver = true, listo = false, sx = 1, sz = 1;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let ver = false, listo = false, sx = 1, sz = 1;
+  let avance = 1, cuadro = 0, salida = 0; // avance: cuanto se ha trazado, de 0 a 1
   function ubicar() {
     const g = visor.getCameraOrbit().theta, s = Math.sin(g);
     const nx = s < -.08 ? -1 : s > .08 ? 1 : sx, nz = Math.cos(g) < 0 ? -1 : 1;
@@ -51,66 +58,239 @@ function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Dat
     sx = nx; sz = nz;
     for (const { e, mm } of puntos) visor.updateHotspot({ name: e.slot, position: pos([mm[0] * sx, mm[1], mm[2] * sz]) });
   }
+  // Los tamanos se miden solo cuando cambian: leerlos en cada cuadro frena el giro.
+  let W = 0, H = 0;
+  function medir() {
+    W = escena.clientWidth; H = escena.clientHeight;
+    app.style.setProperty('--alto', `${H}px`); // el piso y la portada dependen del tamano del escenario
+    app.style.setProperty('--ancho', `${W}px`);
+    for (const c of cotas) { c.w = c.et.offsetWidth; c.h = c.et.offsetHeight; }
+  }
   function dibujar() {
-    const si = ver && listo, W = escena.clientWidth, H = escena.clientHeight;
+    const si = (ver || salida > 0) && listo;
     svg.classList.toggle('oculto', !si);
-    for (const { et, lineas, baja } of cotas) {
+    for (const { et, lineas, baja, w, h } of cotas) {
       et.classList.toggle('oculto', !si);
       if (!si) continue;
       let largo = 0;
       lineas.forEach((l, i) => {
         const p = visor.queryHotspot(l.p)?.canvasPosition, q = visor.queryHotspot(l.q)?.canvasPosition;
         if (!p || !q) return;
-        for (const t of l.trazos) for (const [k, v] of Object.entries({ x1: p.x, y1: p.y, x2: q.x, y2: q.y })) t.setAttribute(k, String(v));
+        // La linea crece de un extremo al otro; cada remate aparece cuando la linea pasa por el.
+        const f = i === 0 ? avance : i === 1 ? Number(avance > 0) : Number(avance >= 1);
+        const x2 = p.x + (q.x - p.x) * f, y2 = p.y + (q.y - p.y) * f;
+        for (const t of l.trazos) for (const [k, v] of Object.entries({ x1: p.x, y1: p.y, x2, y2 })) t.setAttribute(k, String(v));
         if (i) return;
         largo = Math.hypot(p.x - q.x, p.y - q.y);
-        const w = et.offsetWidth, h = et.offsetHeight;
-        const cx = limitar((p.x + q.x) / 2 - w / 2, 6, W - w - 6);
-        const cy = limitar((p.y + q.y) / 2 - h / 2 + (baja ? h * .75 : 0), 6, H - h - 6);
+        let x0 = (p.x + q.x) / 2, y0 = (p.y + q.y) / 2;
+        if (baja && largo) { // la etiqueta va por fuera de la linea, sin taparla
+          const s = p.x > q.x ? 1 : -1, nx = s * (q.y - p.y) / largo, ny = s * (p.x - q.x) / largo;
+          const d = Math.abs(nx) * w / 2 + Math.abs(ny) * h / 2 + 8;
+          x0 += nx * d; y0 += ny * d;
+          if (x0 + w / 2 > W - 6 || x0 - w / 2 < 6) y0 = Math.max(p.y, q.y) + h / 2 + 8; // sin sitio al lado: debajo
+        }
+        const cx = limitar(x0 - w / 2, 6, W - w - 6), cy = limitar(y0 - h / 2, 6, H - h - 6);
         et.style.transform = `translate(${cx}px,${cy}px)`;
       });
       const dePunta = largo < 34; // vista casi de punta: la medida no se lee
       et.classList.toggle('oculto', dePunta);
-      for (const l of lineas) for (const t of l.trazos) t.classList.toggle('oculto', dePunta);
+      lineas.forEach((l, i) => l.trazos.forEach((t) => t.classList.toggle('oculto', dePunta || (i === 2 && avance < 1) || avance === 0)));
     }
   }
-  const redibujar = () => { ubicar(); dibujar(); requestAnimationFrame(() => requestAnimationFrame(dibujar)); }; // los puntos se proyectan un cuadro despues
-  visor.addEventListener('camera-change', redibujar);
-  new ResizeObserver(redibujar).observe(escena);
-  return {
-    listo() { listo = true; redibujar(); },
-    alternar() { ver = !ver; dibujar(); return ver; },
+  const tenue = (lineas: boolean, cifras: boolean) => {
+    svg.classList.toggle('tenue', lineas);
+    for (const { et } of cotas) et.classList.toggle('tenue', cifras);
   };
+  /** 280 ms de trazo y luego la cifra. Se puede apagar a mitad de camino. */
+  function trazar() {
+    cancelAnimationFrame(cuadro); clearTimeout(salida); salida = 0;
+    avance = quieto.matches ? 1 : 0;
+    ubicar(); tenue(false, true); dibujar();
+    let inicio = 0;
+    const paso = (ahora: number) => {
+      inicio ||= ahora;
+      const t = quieto.matches ? 1 : Math.min((ahora - inicio) / 280, 1);
+      avance = 1 - (1 - t) ** 3;
+      dibujar();
+      if (t < 1) cuadro = requestAnimationFrame(paso); else tenue(false, false);
+    };
+    cuadro = requestAnimationFrame(paso);
+  }
+  // Un solo dibujo por cuadro. Sigue dos cuadros mas porque los puntos se proyectan con retraso.
+  let faltan = 0, pedido = 0;
+  const seguir = () => { dibujar(); pedido = --faltan > 0 ? requestAnimationFrame(seguir) : 0; };
+  const redibujar = () => {
+    if (!ver || !listo) return;
+    ubicar(); faltan = 3;
+    pedido ||= requestAnimationFrame(seguir);
+  };
+  visor.addEventListener('camera-change', redibujar);
+  new ResizeObserver(() => { medir(); redibujar(); }).observe(escena);
+  document.fonts.ready.then(medir);
+  return {
+    listo() { if (listo) return redibujar(); listo = true; if (ver) trazar(); },
+    mostrar(si: boolean) {
+      if (si === ver) return;
+      ver = si;
+      if (!listo) return;
+      if (si) return trazar();
+      cancelAnimationFrame(cuadro); clearTimeout(salida);
+      tenue(true, true);
+      salida = window.setTimeout(() => { salida = 0; dibujar(); }, 160);
+    },
+  };
+}
+
+/** Pestanas de herramientas: clic, flechas, Inicio y Fin. Una herramienta a la vez. */
+function crearHerramientas(app: HTMLElement) {
+  const tabs = [...app.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const abrir = (tab: HTMLButtonElement) => {
+    tab.parentElement!.style.setProperty('--i', String(tabs.indexOf(tab)));
+    for (const t of tabs) {
+      const si = t === tab;
+      t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1;
+      app.querySelector(`#panel-${t.dataset.herramienta}`)!.toggleAttribute('data-activo', si);
+    }
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => abrir(t));
+    t.addEventListener('keydown', (e) => {
+      const paso = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (paso === undefined) return;
+      e.preventDefault();
+      const destino = tabs[(paso + tabs.length) % tabs.length];
+      abrir(destino); destino.focus();
+    });
+  });
+  const vertical = matchMedia('(min-width: 1100px)');
+  const orientar = () => app.querySelector('[role=tablist]')!.setAttribute('aria-orientation', vertical.matches ? 'vertical' : 'horizontal');
+  vertical.addEventListener('change', orientar); orientar();
+}
+
+/** El envase entra girando hasta su posicion. Lo mueve el propio visor: si alguien lo arrastra, manda el dedo. */
+async function entrar(visor: ModelViewerElement) {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!quieto) {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // primer cuadro ya dibujado
+    visor.interpolationDecay = 160;
+  }
+  visor.cameraOrbit = camara.reposo; // la pagina lo carga 25 grados mas alla, igual que la portada
+  await visor.updateComplete;
+  if (quieto) return visor.jumpCameraToGoal();
+  await new Promise((r) => setTimeout(r, 900));
+  visor.interpolationDecay = 50; // el valor normal del visor al girar con el dedo
+}
+
+const MIRADA = .45; // m. Distancia normal entre el celular y un envase puesto en la mesa
+
+/** Porcentaje de tamano: aparece al pellizcar o usar la rueda y se va solo.
+ *  En la pagina, 100 % es la vista inicial. Sobre la camara, 100 % es el tamano real del envase visto a 45 cm. */
+function crearEscala(visor: ModelViewerElement, rotulo: HTMLElement, app: HTMLElement) {
+  const video = app.querySelector<HTMLVideoElement>('#camara')!, inicial = parseFloat(camara.reposo.split(' ')[2]);
+  // El lente queda fijo (min y max-field-of-view): asi pellizcar solo mueve la camara y el porcentaje es exacto.
+  const abre = () => Math.tan(visor.getFieldOfView() * Math.PI / 360);
+  const tamano = () => 1 / (visor.getCameraOrbit().radius * abre());
+  let cien = 0, previo = 100, listo = false;
+  const porcentaje = () => Math.round(tamano() / cien * 100);
+  const poner = (radio: number) => {
+    const { theta, phi } = visor.getCameraOrbit();
+    visor.cameraOrbit = `${theta}rad ${phi}rad ${radio}m`;
+  };
+  visor.addEventListener('camera-change', () => {
+    if (!listo) return;
+    const p = porcentaje();
+    if (p === previo) return;
+    previo = p; mostrarEscala(rotulo, p);
+  });
+  // Cerca de 100 % se ajusta solo, igual que en el AR.
+  const ajustar = () => window.setTimeout(() => { const p = porcentaje(); if (listo && p !== 100 && Math.abs(p - 100) <= 6) poner(visor.getCameraOrbit().radius * p / 100); }, 250);
+  visor.addEventListener('touchend', ajustar);
+  app.addEventListener('camara-lista', async () => {
+    visor.maxCameraOrbit = 'auto 95deg 2m'; await visor.updateComplete;
+    cien = 2 * focal(video) / (MIRADA * visor.clientHeight); // tamano en pantalla = foco / distancia
+    poner(1 / (cien * abre())); previo = 0;
+  });
+  new MutationObserver(() => {
+    if (app.dataset.camara !== undefined || visor.maxCameraOrbit === camara.maximo) return;
+    cien = 1 / (inicial * Math.tan(parseFloat(camara.campo) * Math.PI / 360)); poner(inicial);
+    window.setTimeout(() => { if (app.dataset.camara === undefined) visor.maxCameraOrbit = camara.maximo; }, 600);
+  }).observe(app, { attributeFilter: ['data-camara'] });
+  return () => { cien = tamano(); previo = 100; listo = true; }; // la entrada termino: esta es la vista inicial
 }
 
 export function iniciarVisor(app: HTMLElement) {
   const datos: Datos = JSON.parse(app.dataset.visor!);
   const $ = <T extends HTMLElement>(id: string) => app.querySelector<T>(`#${id}`)!;
-  const visor = $<ModelViewerElement>('visor'), aviso = $('aviso');
-  const cotas = crearCotas(visor, $('escena'), datos.medidas);
+  const visor = $<ModelViewerElement>('visor'), fallo = $('fallo');
+  const cotas = crearCotas(visor, $('objeto'), datos.medidas);
   const radios = [...app.querySelectorAll<HTMLInputElement>('input[name=color]')];
+  const fichas = [...app.querySelectorAll<HTMLAnchorElement>('[data-envase]')];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  crearHerramientas(app);
+  const escalaLista = crearEscala(visor, $('escala'), app);
+
+  // La miniatura elegida es la que crece en la pagina siguiente (ver base.css).
+  const nombrar = (f?: HTMLElement) => { for (const g of fichas) g.querySelector('img')!.style.viewTransitionName = g === f ? 'envase' : ''; };
+  for (const f of fichas) f.addEventListener('click', (e) => { if (f.ariaCurrent) e.preventDefault(); else nombrar(f); });
+  addEventListener('pageshow', () => nombrar());
+
+  // Las medidas se prenden y apagan aparte de la herramienta abierta, y se recuerda la eleccion.
+  const medir = $<HTMLInputElement>('medir');
+  try { medir.checked = localStorage.getItem('ver-medidas') !== 'no'; } catch { /* sin almacenamiento: prendidas */ }
+  // En la entrada del catalogo las medidas esperan: se trazan al llegar al visor.
+  cotas.mostrar(medir.checked && app.dataset.entrada === undefined);
+  app.addEventListener('entrada-fin', () => cotas.mostrar(medir.checked));
+  medir.addEventListener('change', () => {
+    cotas.mostrar(medir.checked);
+    try { localStorage.setItem('ver-medidas', medir.checked ? 'si' : 'no'); } catch { /* sin almacenamiento */ }
+  });
 
   function elegir(id: string | null) {
     const c = datos.colores.find((q) => q.id === id) ?? datos.colores[0];
-    const ruta = `/modelos/${datos.id}/${c.id}`;
-    visor.setAttribute('ios-src', `${ruta}.usdz`);
+    const cambia = !!visor.src;
+    if (cambia) app.classList.add('cambiando');
+    const ruta = `${RAIZ}modelos/${datos.id}/${c.id}`;
+    fallo.hidden = true;
+    // iPhone: un archivo con los seis colores y un panel que se toca dentro del AR (npm run panel-ar).
+    visor.setAttribute('ios-src', `${RAIZ}modelos/${datos.id}/panel/${c.id}.usdz`);
     visor.src = `${ruta}.glb`;
-    $('color-actual').textContent = c.nombre;
-    app.style.setProperty('--scene-1', c.escena[0]); app.style.setProperty('--scene-2', c.escena[1]);
+    const rotulo = $('color-actual'); rotulo.textContent = c.nombre;
+    if (cambia && !quieto.matches) rotulo.animate({ opacity: [0, 1], filter: ['blur(6px)', 'blur(0)'], translate: ['0 6px', '0 0'] }, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+    app.style.setProperty('--luz', c.luz); // cada color recibe el haz desde otro punto de la pared
+    // Los demas envases se ofrecen en este mismo color, si lo tienen.
+    for (const f of fichas) if (f.dataset.colores!.split(' ').includes(c.id)) {
+      f.href = enlaceEnvase(f.dataset.envase!, c.id);
+      f.querySelector('img')!.src = `${RAIZ}modelos/${f.dataset.envase}/${c.id}.webp`;
+    }
     for (const r of radios) r.checked = r.value === c.id;
+    $<HTMLAnchorElement>('cotizar').href = enlaceCotizar(datos.nombre, c.nombre, datos.ml);
     const url = new URL(location.href); url.searchParams.set('color', c.id);
     history.replaceState(null, '', url);
   }
 
   for (const r of radios) r.addEventListener('change', () => elegir(r.value));
-  visor.addEventListener('load', () => {
+  const revisarAR = () => { $('verar').hidden = $('aviso').hidden = !visor.canActivateAR; };
+  let entro = false;
+  visor.addEventListener('load', async () => {
+    revisarAR();
+    // El navegador puede tardar en confirmar el AR: se revisa otra vez antes de darlo por ausente.
+    if (!visor.canActivateAR) setTimeout(() => { revisarAR(); if (!visor.canActivateAR) app.dispatchEvent(new Event('sin-ar')); }, 1500);
+    app.classList.remove('cambiando');
+    if (!entro) {
+      entro = true;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      $('portada').hidden = true; // el 3D ya esta dibujado en el mismo sitio
+      await entrar(visor);
+      escalaLista();
+    }
     cotas.listo();
-    if (!visor.canActivateAR) { aviso.textContent = 'Arrastra para girar el envase.'; return; }
-    $('verar').hidden = false;
-    aviso.textContent = 'Para verlo a tamaño real, mueve el celular despacio sobre la mesa antes de colocarlo.';
   });
-  visor.addEventListener('error', () => { aviso.textContent = 'No se pudo cargar el envase. Revisa tu conexión y vuelve a abrir la página.'; });
-  $('medir').addEventListener('click', (e) => (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(cotas.alternar())));
-  $('verar').addEventListener('click', () => visor.activateAR());
+  visor.addEventListener('error', () => {
+    app.classList.remove('cambiando');
+    $('verar').hidden = $('aviso').hidden = true;
+    fallo.textContent = 'No se pudo cargar el envase. Revisa tu conexión y vuelve a abrir la página.';
+    fallo.hidden = false;
+    app.dispatchEvent(new Event('sin-ar'));
+  });
   elegir(new URLSearchParams(location.search).get('color'));
 }

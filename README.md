@@ -7,8 +7,10 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 ## Estado (28 de diciembre de 2026)
 - Modelo 3D: fases 1 a 5 aprobadas. Última versión: `blender/envase_v05.blend`, con seis colores.
 - Página de prueba con colores, medidas y botón de AR: aprobada. Copia intacta en `export/aprobado_v05/`.
-- Aplicación web: brief aprobado. Fase W1 (base Astro en `web/`) hecha, **pendiente de aprobación**. Sigue W2, la interfaz de paneles de vidrio.
-- "Envase 01" es un nombre provisional. El identificador `envase-01` forma parte del enlace del QR: hay que fijarlo antes de imprimir.
+- Aplicación web: brief aprobado. Fase W1 (base Astro en `web/`) aprobada. Fase W2 (interfaz de vidrio líquido, modos claro y oscuro, paneles que siguen al ratón) aprobada. Fase W3 (movimiento) aprobada. Fase W4 (envases, escena tipo cuarto y ajustes de estilo) aprobada. Fase W5 (modo cámara) con prototipo hecho: **falta probarlo en celulares reales y decidir si se queda**. Después sigue W6, la revisión.
+- Probar en el celular: `npm run celular` (compila y sirve esa versión; hay que repetirlo tras cada cambio) y abrir `https://<IP del equipo>:4322` desde la misma wifi. Hay que aceptar la advertencia del certificado. Mientras corre, cualquiera en esa red puede ver la página.
+- Modo cámara (retirado de la vista, se abre con `?camara=1`): el navegador solo abre la cámara en `localhost` o con HTTPS. En computador el botón aparece únicamente con `npm run dev`. Para quitarlo: `web/src/scripts/camara.ts`, el botón, el video y los estilos marcados "Modo camara" en `Visor.astro`.
+- El primer envase es Vale, de 100 ml. Su identificador sigue siendo `envase-01` y forma parte del enlace del QR: hay que fijarlo antes de imprimir.
 - Sin probar en AR: los colores nuevos en iPhone y todo en Android.
 - Nada está publicado.
 
@@ -21,9 +23,13 @@ Ver la aplicación: `cd web`, la primera vez `npm install`, luego `npm run dev`,
 
 ## Sumar un envase
 1. Modelos en `web/public/modelos/<id>/<color>.glb` y `.usdz`.
-2. Datos en `web/src/content/envases/<id>.json`: nombre, orden, medidas y colores.
+2. Datos en `web/src/content/envases/<id>.json`: nombre, orden, medidas y colores. Sirve de ejemplo `envase-01.json`.
+3. Desde `web/`: `npm run miniaturas`. Crea la imagen de cada color con el Chrome o Edge instalado.
+4. `npm run build`. Si falta algún archivo, se detiene y dice cuál.
 
-`scripts/42_preparar_web.py` escribe los modelos, las medidas y los nombres de color. Se editan a mano el nombre del envase, las muestras y la luz de la escena.
+No hay que tocar código. El enlace queda en `/envase/<id>?color=<color>`.
+
+`scripts/42_preparar_web.py --envase <id>` hace los pasos 1 a 3 a partir de los modelos exportados. Se editan a mano el nombre del envase, el orden y las muestras de color.
 
 Antes de empezar a trabajar: `git pull`. Al terminar: guardar los cambios con un commit y `git push`. Los archivos `.blend` no se pueden combinar, así que conviene no editarlos en los dos equipos a la vez.
 
@@ -39,3 +45,19 @@ python scripts/42_preparar_web.py
 ```
 
 El paso 40 crea unos 280 MB en `export/final/`, que no se suben al repositorio. Los colores y materiales están en `scripts/materiales.json` y las medidas en `medidas.json`.
+
+## Página de prueba en internet
+
+https://ivanpeez.github.io/timaran-360/ (GitHub Pages, rama `gh-pages`).
+
+Para actualizarla, desde `web/`: `npm run paginas -- --publicar`. Sube solo la versión compilada; el código se guarda aparte, con un commit en `main`. No es la dirección definitiva: no imprimir el QR con ella.
+
+## AR de iPhone con panel
+
+`npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: los seis colores, un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi mesa". Hay que repetirlo si cambian los modelos, los colores o las medidas.
+
+## QR del catálogo
+
+- `npm run qr` (en `web/`): un QR por color hacia la página de prueba y `hoja-de-prueba.pdf`, en `export/qr/`.
+- `npm run qr -- https://direccion-definitiva/`: los de imprenta. No imprimir antes de tener la dirección definitiva.
+- En el catálogo PDF, enlazar la foto del envase a la misma dirección del QR: en el celular se toca, no se escanea.

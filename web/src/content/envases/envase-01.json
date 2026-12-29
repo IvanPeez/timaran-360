@@ -1,6 +1,7 @@
 {
- "nombre": "Envase 01",
+ "nombre": "Vale",
  "orden": 1,
+ "capacidad_ml": 100,
  "medidas_mm": {
   "alto": 110,
   "ancho": 65,
@@ -17,10 +18,6 @@
     "#4b50d8",
     "#dcdcf4"
    ],
-   "escena": [
-    "#a9abc9",
-    "#4a4b63"
-   ],
    "nombre": "Azul"
   },
   {
@@ -29,10 +26,6 @@
     "#000000",
     "#17171a",
     "#2b2b30"
-   ],
-   "escena": [
-    "#b3b0aa",
-    "#4d4b48"
    ],
    "nombre": "Negro"
   },
@@ -43,10 +36,6 @@
     "#eb9bb6",
     "#f3bccd"
    ],
-   "escena": [
-    "#cbb0b8",
-    "#5e4b52"
-   ],
    "nombre": "Rosa"
   },
   {
@@ -55,10 +44,6 @@
     "#c9a915",
     "#eef0f2",
     "#d9dde2"
-   ],
-   "escena": [
-    "#a3a496",
-    "#47483f"
    ],
    "nombre": "Cristal con tapa dorada"
   },
@@ -69,10 +54,6 @@
     "#eef0f2",
     "#d9dde2"
    ],
-   "escena": [
-    "#9aa3ab",
-    "#42484e"
-   ],
    "nombre": "Cristal con tapa plateada"
   },
   {
@@ -81,10 +62,6 @@
     "#6d6564",
     "#6b645e",
     "#e6e3df"
-   ],
-   "escena": [
-    "#bdb5aa",
-    "#544f49"
    ],
    "nombre": "Humo"
   }

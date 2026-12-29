@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overscroll-behavior: none; }
 body { background: var(--color-bg); color: var(--color-fg); font: 400 var(--fs-body)/1.4 var(--font); -webkit-font-smoothing: antialiased; }
 p, h1, h2, dl, dd, fieldset { margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -7,3 +7,9 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--color-fg); outline-offset: 3px; }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Al elegir otro envase, su miniatura crece hasta ocupar el escenario. Sin soporte, la pagina cambia normal. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-group(envase) { animation-duration: .6s; animation-timing-function: var(--ease-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .4s; }

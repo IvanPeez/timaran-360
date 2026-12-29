@@ -1,0 +1,125 @@
+/** Boton "Ver en mi mesa": el envase queda fijo y a tamano real, con colores y medidas dentro del AR.
+ *  iPhone: Quick Look abre un archivo con los seis colores y un panel 3D que se toca (herramientas/panel-ar.mjs).
+ *  Android: AR en la propia pagina (WebXR) con nuestra tarjeta encima; el visor solo muestra lo que tiene dentro,
+ *  asi que la tarjeta entra en el mientras dura. Si no abre, el visor intenta con la app de Google (Scene Viewer). */
+import type { ModelViewerElement } from '@google/model-viewer';
+import camara from '../datos/camara.json';
+import { mostrarEscala } from './escala';
+
+const REAL = 'Fijo y a tamaño real. Arrástralo para moverlo; con dos dedos lo giras o cambias su tamaño.';
+
+/** Tamano actual en el AR, en porcentaje del real. El visor no lo publica: se lee de su escena interna. */
+function leerEscala(visor: HTMLElement) {
+  const clave = Object.getOwnPropertySymbols(visor).find((s) => s.description === 'scene');
+  const escena = clave && (visor as unknown as Record<symbol, { scenePivot?: { scale: { x: number } } }>)[clave];
+  return Math.round((escena?.scenePivot?.scale.x ?? 1) * 100);
+}
+
+export function iniciarAR(app: HTMLElement) {
+  const visor = app.querySelector<HTMLElement>('#visor')!, tarjeta = app.querySelector<HTMLElement>('.tarjeta')!;
+  const guia = app.querySelector<HTMLElement>('#guia-ar')!, sitio = document.createComment('tarjeta');
+  const rotulo = app.querySelector<HTMLElement>('#escala')!, sitioRotulo = document.createComment('escala');
+  let reloj = 0, previo = 100;
+
+  const mv = visor as ModelViewerElement, mensaje = app.querySelector<HTMLElement>('#mensaje-camara')!;
+  const boton = app.querySelector<HTMLButtonElement>('#verar')!, android = /Android/.test(navigator.userAgent);
+  const xr = (navigator as { xr?: { requestSession(...a: unknown[]): Promise<unknown> } }).xr;
+  const iphone = !android && (/iPhone|iPad/.test(navigator.userAgent) || document.createElement('a').relList.supports('ar'));
+  const panelIphone = () => {
+    const d = JSON.parse(app.dataset.visor!) as { modelos: string; colores: { id: string }[] };
+    const pedido = new URLSearchParams(location.search).get('color');
+    return `${d.modelos}panel/${(d.colores.find((c) => c.id === pedido) ?? d.colores[0]).id}.usdz`;
+  };
+  /** iPhone, si tocan antes de que cargue el 3D: Quick Look se abre con un enlace comun que lleve una imagen. */
+  const abrirDirecto = () => { const a = document.createElement('a'); a.rel = 'ar'; a.href = panelIphone(); a.append(document.createElement('img')); a.click(); };
+  let motivo = '', abierta = false, pidiendo = false;
+  if (xr?.requestSession) {
+    const pedir = xr.requestSession.bind(xr);
+    xr.requestSession = async (...a) => {
+      pidiendo = true;
+      try { const s = await pedir(...a); motivo = 'se cerró al empezar'; return s; } catch (e) { motivo = `${(e as Error).name}: ${(e as Error).message}`; throw e; } finally { pidiendo = false; }
+    };
+  }
+  // Android necesita el modelo cargado para abrir; hasta entonces el boton lo dice.
+  const rotuloBoton = boton.textContent!;
+  if (android) {
+    boton.disabled = true; boton.textContent = 'Preparando…';
+    const lista = () => { boton.disabled = false; boton.textContent = rotuloBoton; };
+    visor.addEventListener('load', lista, { once: true }); visor.addEventListener('error', lista, { once: true });
+  }
+  boton.addEventListener('click', () => {
+    mensaje.hidden = true; motivo = ''; abierta = false;
+    if (mv.loaded && mv.canActivateAR) mv.activateAR();
+    else if (iphone) abrirDirecto();
+    if (!android) return;
+    // Si en unos segundos no abrio ni nuestro AR ni la app de Google, casi siempre falta el servicio de RA.
+    const salir = () => { if (document.hidden) abierta = true; };
+    document.addEventListener('visibilitychange', salir);
+    const revisar = () => {
+      if (pidiendo) return void setTimeout(revisar, 1500); // el telefono esta pidiendo un permiso
+      document.removeEventListener('visibilitychange', salir);
+      if (abierta) return;
+      const enlace = document.createElement('a');
+      enlace.href = 'https://play.google.com/store/apps/details?id=com.google.ar.core'; enlace.textContent = 'Comprobarlo en Play Store';
+      // Chrome dice "compatible" en algunos equipos que Google no admite: solo se sabe al intentarlo.
+      mensaje.replaceChildren(motivo.startsWith('NotSupportedError')
+        ? 'Este celular no admite realidad aumentada, o le falta el servicio de Google. Aquí puedes girar y acercar el envase.'
+        : 'No se pudo abrir la realidad aumentada. Revisa que Servicios de Google Play para RA esté instalado y vuelve a intentar.', enlace);
+      if (motivo) console.warn('AR:', motivo);
+      mensaje.hidden = false;
+    };
+    setTimeout(revisar, 5000);
+  });
+
+  // iPhone: el archivo se descarga mientras la persona mira el envase, para que el AR abra antes.
+  if (iphone) {
+    let espera = 0, enCurso = '', bajada: AbortController | undefined; const listos = new Set<string>();
+    const adelantar = (pausa = 1500) => {
+      clearTimeout(espera);
+      espera = window.setTimeout(async () => {
+        const ruta = panelIphone();
+        if (listos.has(ruta) || ruta === enCurso) return;
+        bajada?.abort(); enCurso = ruta; bajada = new AbortController();
+        try { await (await fetch(ruta, { signal: bajada.signal, priority: 'low' } as RequestInit)).arrayBuffer(); listos.add(ruta); } catch { /* se descargara al abrir el AR */ } finally { if (enCurso === ruta) enCurso = ''; }
+      }, pausa);
+    };
+    if (app.dataset.entrada !== undefined) adelantar(0); // desde el catalogo, el AR es lo primero
+    visor.addEventListener('load', () => adelantar());
+  }
+
+  // En el AR la pagina no recibe cuadros de animacion: se consulta con un reloj.
+  const vigilar = () => {
+    const p = leerEscala(visor);
+    if (p === previo) return;
+    previo = p; mostrarEscala(rotulo, p);
+    guia.textContent = p === 100 ? REAL : `Está al ${p} % de su tamaño real. Acércalo a 100 % y se ajusta solo.`;
+  };
+
+  /** Al salir del AR el visor pierde el encuadre y el envase queda corrido: se vuelve a pedir. */
+  const encuadrar = async () => {
+    const v = visor as ModelViewerElement;
+    v.cameraTarget = 'auto auto auto'; await v.updateComplete;
+    v.cameraTarget = camara.objetivo; await v.updateComplete;
+    v.jumpCameraToGoal();
+  };
+  visor.addEventListener('ar-status', (e) => {
+    const { status } = (e as CustomEvent<{ status: string }>).detail;
+    if (status === 'not-presenting') requestAnimationFrame(encuadrar);
+    if (status === 'session-started') {
+      abierta = true;
+      app.querySelector<HTMLElement>('#tab-colores')!.click();
+      guia.textContent = 'Apunta a la mesa y mueve el celular despacio.';
+      tarjeta.before(sitio); tarjeta.dataset.ar = '';
+      tarjeta.classList.add('interactive'); // tocar la tarjeta no mueve el envase
+      rotulo.before(sitioRotulo);
+      visor.append(tarjeta, rotulo);
+      previo = 100; clearInterval(reloj); reloj = window.setInterval(vigilar, 80);
+    } else if (status === 'object-placed') {
+      if (previo === 100) guia.textContent = REAL; // tambien avisa al soltarlo despues de moverlo
+    } else if (sitio.isConnected) { // termino o fallo: la tarjeta vuelve a su lugar
+      delete tarjeta.dataset.ar; tarjeta.classList.remove('interactive');
+      clearInterval(reloj);
+      sitio.replaceWith(tarjeta); sitioRotulo.replaceWith(rotulo);
+    }
+  });
+}

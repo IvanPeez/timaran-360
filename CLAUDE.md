@@ -20,7 +20,7 @@ Responde siempre en español. Lee `BRIEF.md` antes de modelar y mira `referencia
 - Dos variantes de material: `android` (GLB, puede usar transmisión) y `ios` (USDZ, sin refracción: opacidad y brillos simulados en textura).
 - Metas para AR: GLB menor de 5 MB, menos de 60.000 triángulos, texturas de 2048 px como máximo.
 - Optimiza con `npx @gltf-transform/cli`. No comprimas con Draco ni KTX2 sin probar antes en un Android real.
-- Web: `<model-viewer>` con `ar`, `ar-scale="fixed"`, `src` (GLB) e `ios-src` (USDZ). La cámara y el AR exigen HTTPS.
+- Web: `<model-viewer>` con `ar`, `ar-scale="auto"` (abre a tamaño real; se puede cambiar y se muestra el porcentaje), `src` (GLB) e `ios-src` (USDZ). La cámara y el AR exigen HTTPS.
 
 ## Carpetas
 `referencias/` fotos · `scripts/` Python de Blender · `blender/` archivos .blend · `renders/` imágenes · `export/` GLB y USDZ · `web/` página

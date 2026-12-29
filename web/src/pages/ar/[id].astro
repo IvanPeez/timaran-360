@@ -1,0 +1,13 @@
+---
+/** Destino de los QR y enlaces del catalogo: el envase y un solo boton que abre el AR. Al cerrarlo queda el visor completo. */
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Visor from '../../components/Visor.astro';
+export async function getStaticPaths() {
+  return (await getCollection('envases')).map((envase) => ({ params: { id: envase.id }, props: { envase } }));
+}
+const { envase } = Astro.props;
+---
+<Base titulo={`${envase.data.nombre} en tu mesa | Timarán 360°`} descripcion={`Mira el envase ${envase.data.nombre} a tamaño real sobre tu mesa.`}>
+  <Visor envase={envase} entrada />
+</Base>

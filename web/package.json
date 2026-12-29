@@ -4,8 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "celular": "npm run build && vite preview --config herramientas/celular.config.mjs",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "panel-ar": "node herramientas/panel-ar.mjs",
+    "qr": "node herramientas/qr.mjs",
+    "paginas": "node herramientas/paginas.mjs",
+    "miniaturas": "node herramientas/miniaturas.mjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
@@ -15,6 +20,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "typescript": "^6.0.3"
   }
 }

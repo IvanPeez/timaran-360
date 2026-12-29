@@ -7,6 +7,6 @@ export async function getStaticPaths() {
 }
 const { envase } = Astro.props;
 ---
-<Base titulo={`${envase.data.nombre} | Timarán 360°`} descripcion={`Mira el ${envase.data.nombre} en 3D y a tamaño real sobre tu mesa.`}>
+<Base titulo={`${envase.data.nombre} | Timarán 360°`} descripcion={`Mira el envase ${envase.data.nombre} en 3D y a tamaño real sobre tu mesa.`}>
   <Visor envase={envase} />
 </Base>

@@ -7,6 +7,7 @@
   "fondo_maximo": { "valor": 40, "confirmado": true, "origen": "medida del usuario; aceptada al aprobar la fase 1" },
   "tapa_diametro": { "valor": 24, "confirmado": true, "origen": "rango medido 23 a 24; las fotos dan 24,2" },
   "tapa_alto": { "valor": 28.5, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },
+  "capacidad_ml": { "valor": 100, "confirmado": true, "origen": "dato del usuario", "nota": "En mililitros. El modelo calcula 88 ml con la pared estimada de 4 mm." },
   "panel_frontal_ancho": { "valor": 53, "confirmado": true },
   "panel_frontal_alto": { "valor": 22, "confirmado": true },
   "saliente_puntas": { "valor": 1.5, "confirmado": false, "origen": "estimado desde fotos corregidas de perspectiva" },

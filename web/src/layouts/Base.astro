@@ -1,19 +1,35 @@
 ---
 import '../styles/tokens.css';
 import '../styles/base.css';
+import { RAIZ } from '../datos/ruta';
 interface Props { titulo: string; descripcion: string }
 const { titulo, descripcion } = Astro.props;
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="claro">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#dcdce1" />
+    <script is:inline>
+      // Antes de pintar: el modo guardado o, si no hay, el claro.
+      (() => {
+        try { if (localStorage.getItem('modo') === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; } catch {}
+        // Si se llega desde otro envase, los paneles ya estaban en pantalla: no vuelven a entrar.
+        const clases = document.documentElement.classList;
+        window.llegada = 'onpagereveal' in window ? new Promise((listo) => addEventListener('pagereveal', (e) => {
+          if (!e.viewTransition) return listo();
+          clases.add('seguido');
+          e.viewTransition.finished.finally(() => { clases.add('llego'); listo(); });
+        }, { once: true })) : Promise.resolve();
+      })();
+    </script>
+    {RAIZ !== '/' && <meta name="robots" content="noindex" />}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
+    <link rel="expect" href="#listo" blocking="render" />
     <link rel="icon" href="data:," />
-    <link rel="preload" href="/fuentes/clash-grotesk-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={`${RAIZ}fuentes/clash-grotesk-regular.woff2`} as="font" type="font/woff2" crossorigin />
   </head>
   <body><slot /></body>
 </html>
