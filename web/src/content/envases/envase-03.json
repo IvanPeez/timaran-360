@@ -1,0 +1,22 @@
+{
+ "nombre": "Corrugado",
+ "orden": 3,
+ "capacidad_ml": 60,
+ "medidas_mm": {
+  "alto": 100,
+  "ancho": 48,
+  "fondo": 26,
+  "boquilla": 15
+ },
+ "colores": [
+  {
+   "id": "transparente",
+   "nombre": "Transparente",
+   "muestra": [
+    "#e3eae8",
+    "#eef3f2",
+    "#d5e0dd"
+   ]
+  }
+ ]
+}

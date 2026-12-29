@@ -1,0 +1,11 @@
+{
+ "nota": "Color estimado desde las fotos, en luz lineal. vidrio_paso: luz que queda tras cruzar 75 mm de vidrio macizo. muestra: boquilla, parte alta y parte baja, para la web. ondulacion y grano_base: irregularidad de la superficie, tamano de la mancha (mm) y altura (mm); el grano solo va en la base, hasta esa cota (mm).",
+ "vidrio_paso": [0.80, 0.87, 0.875],
+ "vidrio_ior": 1.5,
+ "ondulacion": [9, 0.03],
+ "grano_base": [1.1, 0.06, 1.5],
+ "tinte_visor": 0.4,
+ "variantes": {
+  "transparente": {"nombre": "Transparente", "muestra": ["#e6ebeb", "#f0f4f4", "#dbe3e3"]}
+ }
+}

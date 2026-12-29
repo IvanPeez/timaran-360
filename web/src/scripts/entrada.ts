@@ -13,7 +13,7 @@ export function iniciarEntrada(app: HTMLElement) {
   };
   enlace.addEventListener('click', (e) => {
     e.preventDefault();
-    const pasar = () => { salir(); app.querySelector<HTMLElement>('#tab-colores')!.focus({ preventScroll: true }); };
+    const pasar = () => { salir(); app.querySelector<HTMLElement>('[role=tab]')!.focus({ preventScroll: true }); };
     // La tarjeta crece y llega la barra: un fundido evita el salto. Con movimiento reducido o sin soporte, cambia directo.
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return pasar();
     document.documentElement.classList.add('seguido'); // el fundido ya presenta las piezas: no entran otra vez

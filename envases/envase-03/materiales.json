@@ -1,0 +1,9 @@
+{
+ "nota": "Color estimado desde las fotos, en luz lineal. vidrio_paso: luz que queda tras cruzar 75 mm de vidrio macizo. muestra: boquilla, parte alta y parte baja, para la web.",
+ "vidrio_paso": [0.70, 0.80, 0.79],
+ "vidrio_ior": 1.5,
+ "tinte_visor": 0.4,
+ "variantes": {
+  "transparente": {"nombre": "Transparente", "muestra": ["#e3eae8", "#eef3f2", "#d5e0dd"]}
+ }
+}

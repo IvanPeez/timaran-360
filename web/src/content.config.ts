@@ -14,12 +14,13 @@ const envases = defineCollection({
     capacidad_ml: z.number().optional(),
     medidas_mm: z.object({
       alto: z.number(), ancho: z.number(), fondo: z.number(),
-      tapa: z.number(), panel_ancho: z.number().optional(), panel_alto: z.number().optional(), // no todos los envases tienen panel
+      tapa: z.number().optional(), boquilla: z.number().optional(), panel_ancho: z.number().optional(), panel_alto: z.number().optional(), // no todos los envases tienen tapa, boquilla a la vista o panel
     }),
+    textura_intacta: z.boolean().optional().describe('vidrio liso: el archivo de iPhone lleva su textura sin reducir tonos, para que no salga moteado'),
     colores: z.array(z.object({
       id: z.string(),
       nombre: z.string(),
-      muestra: z.tuple([hex, hex, hex]).describe('tapa, parte alta y parte baja del vidrio'),
+      muestra: z.tuple([hex, hex, hex]).describe('tapa (o boquilla), parte alta y parte baja del vidrio'),
       exposicion: z.number().optional().describe('luz del visor para este color; 1 si falta'),
     })).min(1),
   }),

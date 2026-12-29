@@ -18,11 +18,12 @@ const colores = envase.data.colores.map((c, i) => ({ ...c, luz: LUZ[i % LUZ.leng
 const modelos = `${RAIZ}modelos/${envase.id}/`;
 const primero = colores[0];
 const envases = (await getCollection('envases')).sort((a, b) => a.data.orden - b.data.orden);
-const herramientas = [
+const variosColores = colores.length > 1; // con un solo color no hay nada que elegir: abre en Medidas
+const herramientas = ([
   { id: 'colores', nombre: 'Colores' },
   { id: 'medidas', nombre: 'Medidas' },
   { id: 'envases', nombre: 'Envases' },
-] as const;
+] as const).filter((h) => variosColores || h.id !== 'colores');
 ---
 <div class="app" data-visor={JSON.stringify({ id: envase.id, modelos, nombre, ml, medidas: m, colores })}
   data-entrada={entrada ? '' : undefined} style={`--luz:${primero.luz}`}>
@@ -79,15 +80,16 @@ const herramientas = [
     </div>
 
     <div class="paneles">
-      <div role="tabpanel" id="panel-colores" aria-labelledby="tab-colores" data-activo>
+      {variosColores && <div role="tabpanel" id="panel-colores" aria-labelledby="tab-colores" data-activo>
         <Colores colores={colores} />
-      </div>
-      <div role="tabpanel" id="panel-medidas" aria-labelledby="tab-medidas">
+      </div>}
+      <div role="tabpanel" id="panel-medidas" aria-labelledby="tab-medidas" data-activo={variosColores ? undefined : ''}>
         <dl>
           <div><dt>Alto</dt><dd>{cm(m.alto)}</dd></div>
           <div><dt>Ancho</dt><dd>{cm(m.ancho)}</dd></div>
           <div><dt>Fondo</dt><dd>{cm(m.fondo)}</dd></div>
-          <div><dt>Tapa</dt><dd>{cm(m.tapa)}</dd></div>
+          {m.tapa && <div><dt>Tapa</dt><dd>{cm(m.tapa)}</dd></div>}
+          {m.boquilla && <div><dt>Boquilla</dt><dd>{cm(m.boquilla)}</dd></div>}
           {m.panel_ancho && m.panel_alto && <div class="amplia"><dt>Panel frontal</dt><dd>{cm(m.panel_ancho, m.panel_alto)}</dd></div>}
         </dl>
         <label class="interruptor">
@@ -132,7 +134,7 @@ const herramientas = [
       app.style.setProperty('--luz', c.luz);
       app.querySelector('#portada').src = `${d.modelos}${c.id}.webp`;
       app.querySelector('#color-actual').textContent = c.nombre;
-      app.querySelector(`input[value="${c.id}"]`).checked = true;
+      const radio = app.querySelector(`input[value="${c.id}"]`); if (radio) radio.checked = true;
     })();
   </script>
   <i id="listo" hidden></i>

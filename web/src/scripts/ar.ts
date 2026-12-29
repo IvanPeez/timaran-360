@@ -138,7 +138,7 @@ export function iniciarAR(app: HTMLElement) {
     if (status === 'not-presenting') requestAnimationFrame(encuadrar);
     if (status === 'session-started') {
       abierta = true;
-      app.querySelector<HTMLElement>('#tab-colores')!.click();
+      app.querySelector<HTMLElement>('[role=tab]')!.click(); // la primera: Colores, o Medidas si hay un solo color
       guia.textContent = 'Mira la mesa desde arriba y mueve el celular despacio hacia los lados.';
       buscando = window.setTimeout(() => { guia.textContent = 'Aún no veo la mesa. Sube un poco el celular, apunta hacia abajo y busca una parte con objetos o textura.'; }, 8000);
       tarjeta.before(sitio); tarjeta.dataset.ar = '';

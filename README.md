@@ -13,7 +13,9 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - El primer envase es Vale, de 100 ml. Su identificador sigue siendo `envase-01` y forma parte del enlace del QR: hay que fijarlo antes de imprimir.
 - Sin probar en AR: los colores nuevos en iPhone y todo en Android.
 - Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026. Capacidad confirmada por el usuario: 110 ml. La portada abre con Vale (el de menor `orden`).
-- Nada está publicado en timaran.co. La página de prueba en internet tiene a Vale y Rassas. Pendiente: confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
+- Tercer envase: Corrugado, de 60 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-03` y su estado está en `envases/envase-03/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
+- Cuarto envase: Cintura, de 30 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-04` y su estado está en `envases/envase-04/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
+- Nada está publicado en timaran.co. La página de prueba en internet tiene a Vale, Rassas, Corrugado y Cintura. Pendiente: confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
 
 ## Continuar en otro equipo
 1. Instala Git, Node.js 22 o superior, Python 3 y Claude Code. Blender 5.1 o superior solo hace falta para cambiar el modelo.

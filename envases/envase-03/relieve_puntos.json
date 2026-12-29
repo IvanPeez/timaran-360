@@ -1,0 +1,5 @@
+{
+ "nota": "Pixeles leidos en 01-frente.jpg (900 x 1600): x del centro de cada columna en la fila de y = 521; y del centro de cada fila en la columna de x = 467.",
+ "columnas_y": 521, "columnas_x": [273,302,330,357,385,412.5,440,467,495,522,550,577,605,633,662],
+ "filas_x": 467, "filas_y": [405,433.5,463,492,521,550,579,608,637,665,694,722,750,778,805,832,859,886,913,940,967,994,1021,1048,1075,1101]
+}

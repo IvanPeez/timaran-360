@@ -58,8 +58,8 @@ function materiales(usdc) {
 }
 
 /** Reduce la textura y vuelve a escalonar los tonos como scripts/41_exportar.py: pesa menos y no se nota. */
-async function aligerar(png) {
-  const { data, info } = await sharp(png).resize(LADO, LADO).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+async function aligerar(png, lado = LADO) {
+  const { data, info } = await sharp(png).resize(lado, lado).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let i = 0; i < data.length; i += 4) {
     const q = data[i + 3] < 64 ? 32 : data[i + 3] < 115 ? 16 : 8; // donde casi no hay opacidad el color no se ve
     for (let k = 0; k < 3; k++) data[i + k] = Math.min(255, Math.round(data[i + k] / q) * q);
@@ -163,7 +163,7 @@ async function rotulos(e, trabajo) {
   const cm = (mm) => `${String(mm / 10).replace('.', ',')} cm`;
   const caja = (x, y, w, h, c, s = '') => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${s}">${c}</div>`;
   const fuentes = [[300, 'light'], [400, 'regular'], [500, 'medium']].map(([p, n]) => `@font-face{font-family:C;font-weight:${p};src:url('${pathToFileURL(join(WEB, `public/fuentes/clash-grotesk-${n}.woff2`)).href}')}`).join('');
-  const paneles = e.colores.map((c, i) => caja((i % 2) * 1020, (i >> 1) * 420, 1000, 420, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><em>${c.nombre}</em><u>Toca un color</u>`, 'background:#fff')).join('');
+  const paneles = e.colores.map((c, i) => caja((i % 2) * 1020, (i >> 1) * 420, 1000, 420, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><em>${c.nombre}</em>${e.colores.length > 1 ? '<u>Toca un color</u>' : ''}`, 'background:#fff')).join('');
   const inter = [1, 0].map((si, i) => caja(i * 400, 1280, 400, 90, `<s>Medidas</s><i class="${si ? 'si' : ''}"></i>`, 'background:#fff')).join('');
   const medidas = ['alto', 'ancho', 'fondo'].map((m, i) => caja(i * 400, 1360, 260, 70, `<q>${m[0].toUpperCase() + m.slice(1)} <strong>${cm(e.medidas_mm[m])}</strong></q>`, 'background:#fff')).join('');
   const muestras = e.colores.map(({ muestra: [a, b, c] }, i) => caja(i * 140, 1460, 120, 120, '', `background:linear-gradient(${a} 34%,${b} 34%,${c})`)).join('');
@@ -179,6 +179,7 @@ q{quotes:none;display:grid;grid-auto-flow:column;gap:10px;place-content:center;h
 
 function escena(e, porColor, inicial) {
   const ids = e.colores.map((c) => c.id), clave = (c) => 'color_' + c.replace(/\W/g, '_'), grupo = (c) => `${S0}/${clave(c)}`;
+  const varios = ids.length > 1;           // con un solo color no hay botones que tocar
   const { alto, ancho, fondo } = e.medidas_mm, bx = (i) => (i - (ids.length - 1) / 2) * 15, by = 0, x = ancho / 2, z = fondo / 2;
   const enPanel = (c) => ` def Xform "Lamina" {\n  double3 xformOp:translate = ${v3([0, PANEL.y, PANEL.z])}\n  float xformOp:rotateX = ${PANEL.giro}\n  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]\n${c} }\n`;
   // Los colores con vidrio comparten la malla del primero y solo cambian sus materiales. Los que traen varias texturas van completos.
@@ -190,8 +191,8 @@ function escena(e, porColor, inicial) {
   const colores = ids.map((c, i) => `def Xform "${clave(c)}" {
  def Xform "Envase" (\n  prepend references = @./${porColor[c].textura ? comun : c}.usdc@</root>\n ) {
 ${cambiar(c)} }
-${enPanel(placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420]) + aro('aro', bx(i), by, .5, 6.7, 7.5, 'dorado'))}}\n`).join('');
-  const botones = ids.map((c, i) => `def Xform "boton_${clave(c)}" {\n  double3 xformOp:translate = ${v3([bx(i), by, .3])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${gota('gota', 5.6, 2.2, 'muestras', [i * 140, 1460, 120])}}\n`).join('')
+${enPanel(placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420]) + (varios ? aro('aro', bx(i), by, .5, 6.7, 7.5, 'dorado') : ''))}}\n`).join('');
+  const botones = (varios ? ids : []).map((c, i) => `def Xform "boton_${clave(c)}" {\n  double3 xformOp:translate = ${v3([bx(i), by, .3])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${gota('gota', 5.6, 2.2, 'muestras', [i * 140, 1460, 120])}}\n`).join('')
     + [['si', 0], ['no', 400]].map(([n, u]) => `def Xform "medidas_${n}" {\n${placa('interruptor', 28, -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('');
   const aire = 8, t = 2.5, lx = -x - aire, az = z + aire, fx = x + aire;
   const lineas = [
@@ -201,7 +202,7 @@ ${enPanel(placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 102
   const medidas = `def Xform "medidas" {\n${lineas}${etiqueta('alto', 0, lx, alto / 2, z + .6)}${etiqueta('ancho', 1, 0, 4.4, az + .6)}${etiqueta('fondo', 2, fx + 9, 4.4, 0)}}\n`;
   const L = `${S0}/Botones/Lamina`, si = `${L}/medidas_si`, no = `${L}/medidas_no`, med = `${S0}/medidas`;
   const conductas = conducta('Inicio', ALINICIO, [{ objetos: [...ids.filter((c) => c !== inicial).map(grupo), no], ver: false }])
-    + ids.map((c) => conducta(`Elegir_${clave(c)}`, alTocar(`${L}/boton_${clave(c)}`), [{ objetos: [grupo(c)], ver: true }, { objetos: ids.filter((q) => q !== c).map(grupo), ver: false }])).join('')
+    + (varios ? ids : []).map((c) => conducta(`Elegir_${clave(c)}`, alTocar(`${L}/boton_${clave(c)}`), [{ objetos: [grupo(c)], ver: true }, { objetos: ids.filter((q) => q !== c).map(grupo), ver: false }])).join('')
     + conducta('OcultarMedidas', alTocar(si), [{ objetos: [no], ver: true }, { objetos: [med, si], ver: false }])
     + conducta('MostrarMedidas', alTocar(no), [{ objetos: [med, si], ver: true }, { objetos: [no], ver: false }]);
   const conTextura = (n, entrada, extra) => `def Material "${n}" {
@@ -291,7 +292,7 @@ try {
       }
       const igual = tex && texturas.find(([, , huella]) => huella === crc(tex[1])); // dos cristales con distinta tapa comparten vidrio
       porColor[c] = { mat: materiales(usdc), textura: tex && (igual ? igual[0].split('/').at(-1) : modelos.some(([, , v]) => v) ? `vidrio_${c}.png` : tex[0].split('/').at(-1)) }; // el primero conserva el nombre que su modelo espera
-      if (tex && !igual) texturas.push([`textures/${porColor[c].textura}`, await aligerar(tex[1]), crc(tex[1])]);
+      if (tex && !igual) texturas.push([`textures/${porColor[c].textura}`, e.textura_intacta ? tex[1] : await aligerar(tex[1], e.colores.length > 1 ? LADO : 2048), crc(tex[1])]);
       if (!tex || !modelos.some(([, , vidrio]) => vidrio)) modelos.push([`${c}.usdc`, usdc, !!tex]);
     }
     const imagen = await rotulos(e, trabajo);

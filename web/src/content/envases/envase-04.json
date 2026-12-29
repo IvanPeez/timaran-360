@@ -1,0 +1,23 @@
+{
+ "nombre": "Cintura",
+ "orden": 4,
+ "capacidad_ml": 30,
+ "medidas_mm": {
+  "alto": 85,
+  "ancho": 44,
+  "fondo": 25,
+  "boquilla": 15
+ },
+ "textura_intacta": true,
+ "colores": [
+  {
+   "id": "transparente",
+   "nombre": "Transparente",
+   "muestra": [
+    "#e6ebeb",
+    "#f0f4f4",
+    "#dbe3e3"
+   ]
+  }
+ ]
+}
