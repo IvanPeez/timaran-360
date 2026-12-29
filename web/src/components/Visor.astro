@@ -191,7 +191,7 @@ const herramientas = [
 
   header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: max(var(--s4), env(safe-area-inset-top)) var(--s4) 0; pointer-events: none; }
   header > * { pointer-events: auto; }
-  .logo { border-radius: var(--s1); }
+  .logo { border-radius: var(--s1); padding-block: var(--s1); margin-block: calc(-1 * var(--s1)); } /* 48 px para el dedo, sin moverlo */
   .logo img { display: block; }
   :global([data-tema='claro']) .logo img { filter: invert(1); }
   .botones { display: flex; gap: var(--s2); }
@@ -242,6 +242,7 @@ const herramientas = [
   .tarjeta[data-ar] :is(.acciones, .aviso) { display: none !important; }
 
   .fallo :global(a) { display: block; margin-top: var(--s2); color: inherit; font-weight: 500; text-underline-offset: 3px; }
+  .escena:has(#mensaje-camara:not([hidden])) :global(.cota) { visibility: hidden; } /* las cifras no asoman detras del aviso */
   .fallo { position: absolute; z-index: 1; inset: auto var(--s4) var(--s4); width: fit-content; max-width: 40ch; margin-inline: auto; padding: var(--s4) var(--s5); border-radius: var(--r-panel); background: var(--color-bg-2); text-align: center; text-wrap: balance; }
 
   /* Celular: tarjeta y, debajo, la barra. */

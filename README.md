@@ -56,6 +56,10 @@ Para actualizarla, desde `web/`: `npm run paginas -- --publicar`. Sube solo la v
 
 `npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: los seis colores, un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi mesa". Hay que repetirlo si cambian los modelos, los colores o las medidas.
 
+## Archivos derivados
+
+`npm run derivados` (en `web/`) crea los modelos ligeros de la página (`ligero/`) y el AR de iPhone con panel (`panel/`). No se guardan en el repositorio: hay que ejecutarlo en una copia nueva y cada vez que cambien los modelos, los colores o las medidas.
+
 ## QR del catálogo
 
 - `npm run qr` (en `web/`): un QR por color hacia la página de prueba y `hoja-de-prueba.pdf`, en `export/qr/`.

@@ -30,12 +30,12 @@ Responde siempre en español. Lee `BRIEF.md` antes de modelar y mira `referencia
 Lineamientos completos en `PROJECT_BRIEF.md`. Las reglas de arriba siguen vigentes.
 
 ## Stack y comandos
-- Astro + TypeScript, `<model-viewer>`, GSAP + ScrollTrigger. Vive en `web/`.
+- Astro + TypeScript y `<model-viewer>`. Las animaciones usan CSS y las funciones del navegador; GSAP se retiró en W6 porque no se usaba. Vive en `web/`.
 - Desarrollo: `npm run dev` · Compilar: `npm run build` · Revisar lo compilado: `npm run preview`.
 - Modelos y medidas llegan desde `scripts/42_preparar_web.py`; no se copian a mano.
 
 ## Instalación inicial (fase W1, con aprobación)
-- `npm create astro@latest`, `npm i gsap @google/model-viewer`.
+- `npm create astro@latest`, `npm i @google/model-viewer`.
 - Skills del proyecto: `npx skills add emilkowalski/skills` · `npx skills add pbakaus/impeccable` · `npx skills add blader/humanizer`.
 - `npx -y skills add guillaumemeyer/watermarks-remover --skill remove-ai-marks --agent claude-code`: necesita su servicio activo (`docker compose up -d` o `make serve`). Se usa antes de publicar.
 

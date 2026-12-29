@@ -128,7 +128,8 @@ Se animan `transform` (o `translate` y `scale`) y `opacity`; las excepciones son
 
 ## 8. Rendimiento y accesibilidad
 - Texto e imagen del envase visibles antes que el 3D; LCP menor de 2,5 s en 4G.
-- Se carga solo el color elegido (1,1 a 3,9 MB en Android y web; el USDZ de iPhone, hasta 5 MB, solo al abrir el AR).
+- Se carga solo el color elegido, en versión ligera (1 a 2,6 MB). El AR de iPhone pesa 8,9 MB y se adelanta en segundo plano: trae los seis colores.
+- Medido en W6 con red de 9 Mb/s y procesador 4 veces más lento: el envase se ve en 1,4 s, el 3D en 6,1 s y nada salta de sitio (CLS 0).
 - Máximo 3 paneles con desenfoque a la vez en celular.
 - Contraste AA, foco visible, manejo con teclado, nombre de cada color en texto.
 - Si el 3D falla, queda una imagen con las medidas y el botón de cotizar.

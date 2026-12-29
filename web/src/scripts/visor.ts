@@ -218,6 +218,26 @@ function crearEscala(visor: ModelViewerElement, rotulo: HTMLElement, app: HTMLEl
   return () => { cien = tamano(); previo = 100; listo = true; }; // la entrada termino: esta es la vista inicial
 }
 
+/** La pagina muestra los modelos ligeros (herramientas/ligeros.mjs). Scene Viewer no garantiza leerlos: el enlace que lo abre
+ *  vuelve al .glb aprobado. Ese enlace es interno del visor; si algun dia no se encuentra, Android usa siempre el aprobado. */
+function usarLigero(visor: HTMLElement) {
+  if (!/Android/.test(navigator.userAgent)) return true;
+  const clave = Object.getOwnPropertySymbols(visor).find((s) => s.description === 'arAnchor');
+  const enlace = clave && (visor as unknown as Record<symbol, HTMLAnchorElement>)[clave];
+  enlace?.addEventListener('click', () => { enlace.href = enlace.href.replace(/ligero(%2F|\/)/i, ''); });
+  return !!enlace;
+}
+
+/** El visor anuncia el giro y la carga en ingles: aqui van en espanol para el lector de pantalla. */
+function traducir(visor: ModelViewerElement) {
+  const lados = { front: 'frente', right: 'lado derecho', back: 'parte de atrás', left: 'lado izquierdo' }, alturas = { '': '', 'upper-': ', desde arriba', 'lower-': ', desde abajo' };
+  const textos: Record<string, string> = { 'interaction-prompt': 'Usa las flechas para girarlo y las teclas de página para acercarlo.' };
+  for (const [a, altura] of Object.entries(alturas)) for (const [l, lado] of Object.entries(lados)) textos[a + l] = `Vista: ${lado}${altura}`;
+  visor.a11y = JSON.stringify(textos);
+  const fijos: Record<string, string> = { 'Loading 3D model': 'Cargando el envase', 'Live announcements': 'Avisos del visor', 'View in your space': 'Ver en mi mesa', 'Exit AR': 'Salir de la realidad aumentada' };
+  for (const [ingles, texto] of Object.entries(fijos)) visor.shadowRoot?.querySelector(`[aria-label="${ingles}"]`)?.setAttribute('aria-label', texto);
+}
+
 export function iniciarVisor(app: HTMLElement) {
   const datos: Datos = JSON.parse(app.dataset.visor!);
   const $ = <T extends HTMLElement>(id: string) => app.querySelector<T>(`#${id}`)!;
@@ -227,6 +247,7 @@ export function iniciarVisor(app: HTMLElement) {
   const fichas = [...app.querySelectorAll<HTMLAnchorElement>('[data-envase]')];
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
   crearHerramientas(app);
+  traducir(visor);
   const escalaLista = crearEscala(visor, $('escala'), app);
 
   // La miniatura elegida es la que crece en la pagina siguiente (ver base.css).
@@ -245,6 +266,8 @@ export function iniciarVisor(app: HTMLElement) {
     try { localStorage.setItem('ver-medidas', medir.checked ? 'si' : 'no'); } catch { /* sin almacenamiento */ }
   });
 
+  const ligero = usarLigero(visor);
+
   function elegir(id: string | null) {
     const c = datos.colores.find((q) => q.id === id) ?? datos.colores[0];
     const cambia = !!visor.src;
@@ -253,7 +276,7 @@ export function iniciarVisor(app: HTMLElement) {
     fallo.hidden = true;
     // iPhone: un archivo con los seis colores y un panel que se toca dentro del AR (npm run panel-ar).
     visor.setAttribute('ios-src', `${RAIZ}modelos/${datos.id}/panel/${c.id}.usdz`);
-    visor.src = `${ruta}.glb`;
+    visor.src = ligero ? ruta.replace(/([^/]+)$/, 'ligero/$1.glb') : `${ruta}.glb`;
     const rotulo = $('color-actual'); rotulo.textContent = c.nombre;
     if (cambia && !quieto.matches) rotulo.animate({ opacity: [0, 1], filter: ['blur(6px)', 'blur(0)'], translate: ['0 6px', '0 0'] }, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
     app.style.setProperty('--luz', c.luz); // cada color recibe el haz desde otro punto de la pared

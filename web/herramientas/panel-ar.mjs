@@ -11,7 +11,7 @@ import sharp from 'sharp';
 import { USDCParser } from 'three/examples/jsm/loaders/usd/USDCParser.js';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url)), DATOS = join(WEB, 'src/content/envases');
-const LADO = 1536;                       // px de la textura de cada vidrio: van seis en un mismo archivo
+const LADO = 1280;                       // px de la textura de cada vidrio: van varias en un archivo. Con 1024 las aristas ya se ablandan
 const ATLAS = 2048, PX = 10;             // imagen de los rotulos, a 10 px por mm
 const PANEL = { w: 100, h: 42, y: 6, z: 58, giro: -75 }; // mm. Casi acostado frente al envase, para no taparlo
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -279,14 +279,15 @@ try {
     const porColor = {}, texturas = [], modelos = [];
     for (const { id: c } of e.colores) {
       const z = abrir(join(carpeta, `${c}.usdz`)), usdc = Object.entries(z).find(([n]) => n.endsWith('.usdc'))[1], tex = Object.entries(z).find(([n]) => n.endsWith('.png'));
-      porColor[c] = { mat: materiales(usdc), textura: tex && (modelos.some(([, , v]) => v) ? `vidrio_${c}.png` : tex[0].split('/').at(-1)) }; // el primero conserva el nombre que su modelo espera
-      if (tex) texturas.push([`textures/${porColor[c].textura}`, await aligerar(tex[1])]);
+      const igual = tex && texturas.find(([, , huella]) => huella === crc(tex[1])); // dos cristales con distinta tapa comparten vidrio
+      porColor[c] = { mat: materiales(usdc), textura: tex && (igual ? igual[0].split('/').at(-1) : modelos.some(([, , v]) => v) ? `vidrio_${c}.png` : tex[0].split('/').at(-1)) }; // el primero conserva el nombre que su modelo espera
+      if (tex && !igual) texturas.push([`textures/${porColor[c].textura}`, await aligerar(tex[1]), crc(tex[1])]);
       if (!tex || !modelos.some(([, , vidrio]) => vidrio)) modelos.push([`${c}.usdc`, usdc, !!tex]);
     }
     const imagen = await rotulos(e, trabajo);
     mkdirSync(salida, { recursive: true });
     for (const { id: c } of e.colores) {
-      const b = cerrar([['escena.usda', Buffer.from(formato(escena(e, porColor, c)))], ...modelos.map(([n, d]) => [n, d]), ['textures/rotulos.png', imagen], ...texturas]);
+      const b = cerrar([['escena.usda', Buffer.from(formato(escena(e, porColor, c)))], ...modelos.map(([n, d]) => [n, d]), ['textures/rotulos.png', imagen], ...texturas.map(([n, d]) => [n, d])]);
       writeFileSync(join(salida, `${c}.usdz`), b); console.log('OK', `${id}/panel/${c}.usdz`, (b.length / 1e6).toFixed(1), 'MB');
     }
   }

@@ -5,9 +5,9 @@ import { defineConfig } from 'astro/config';
 const revisarModelos = { name: 'revisar-modelos', hooks: { 'astro:build:start': () => {
   const datos = new URL('./src/content/envases/', import.meta.url);
   const faltan = readdirSync(datos).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(new URL(f, datos), 'utf8')).colores
-    .flatMap((c) => ['.glb', '.usdz', '.webp', ''].map((x) => `public/modelos/${f.slice(0, -5)}/${x ? c.id + x : `panel/${c.id}.usdz`}`)))
+    .flatMap((c) => ['#.glb', '#.usdz', '#.webp', 'ligero/#.glb', 'panel/#.usdz'].map((x) => `public/modelos/${f.slice(0, -5)}/${x.replace('#', c.id)}`)))
     .filter((r) => !existsSync(new URL(r, import.meta.url)));
-  if (faltan.length) throw new Error(`Faltan archivos en web/:\n  ${faltan.join('\n  ')}\nLas imagenes .webp se crean con: npm run miniaturas\nLos de panel/ se crean con: npm run panel-ar`);
+  if (faltan.length) throw new Error(`Faltan archivos en web/:\n  ${faltan.join('\n  ')}\nLas imagenes .webp se crean con: npm run miniaturas\nLos de ligero/ y panel/ se crean con: npm run derivados`);
 } } };
 
 export default defineConfig({

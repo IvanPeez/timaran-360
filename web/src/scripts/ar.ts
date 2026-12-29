@@ -47,18 +47,40 @@ export function iniciarAR(app: HTMLElement) {
     const lista = () => { boton.disabled = false; boton.textContent = rotuloBoton; };
     visor.addEventListener('load', lista, { once: true }); visor.addEventListener('error', lista, { once: true });
   }
+  const fin = () => app.dispatchEvent(new Event('ar-fin'));
+  /** iPhone no avisa siempre que se cerro el AR. Sirve cualquiera de estas senales: la pagina vuelve a verse o a tener el foco,
+   *  los cuadros se reanudan tras una pausa larga, o la persona toca la pagina. */
+  let dejar = () => {};
+  const esperarVuelta = () => {
+    dejar();
+    let cuadro = 0, antes = performance.now(); const inicio = antes;
+    const volver = () => { if (document.hidden || performance.now() - inicio < 1500) return; dejar(); fin(); };
+    const mirar = (t: number) => { const pausa = t - antes; antes = t; if (pausa > 1500) return volver(); cuadro = requestAnimationFrame(mirar); };
+    cuadro = requestAnimationFrame(mirar);
+    document.addEventListener('visibilitychange', volver);
+    for (const e of ['focus', 'pageshow', 'pointerdown']) addEventListener(e, volver);
+    dejar = () => {
+      cancelAnimationFrame(cuadro); document.removeEventListener('visibilitychange', volver);
+      for (const e of ['focus', 'pageshow', 'pointerdown']) removeEventListener(e, volver);
+    };
+  };
   boton.addEventListener('click', () => {
     mensaje.hidden = true; motivo = ''; abierta = false;
+    if (iphone) esperarVuelta();
     if (mv.loaded && mv.canActivateAR) mv.activateAR();
     else if (iphone) abrirDirecto();
     if (!android) return;
+    const toque = performance.now(); let fallo = 0;
     // Si en unos segundos no abrio ni nuestro AR ni la app de Google, casi siempre falta el servicio de RA.
-    const salir = () => { if (document.hidden) abierta = true; };
+    const salir = () => { if (document.hidden) { abierta = true; fin(); } };
     document.addEventListener('visibilitychange', salir);
     const revisar = () => {
-      if (pidiendo) return void setTimeout(revisar, 1500); // el telefono esta pidiendo un permiso
+      if (abierta) return void document.removeEventListener('visibilitychange', salir);
+      // Se espera mientras el telefono pide un permiso, y 2 s mas tras un fallo por si abre la app de Google.
+      if (motivo && !pidiendo) fallo ||= performance.now();
+      if (pidiendo || (fallo ? performance.now() - fallo < 2000 : performance.now() - toque < 5000)) return void setTimeout(revisar, 250);
       document.removeEventListener('visibilitychange', salir);
-      if (abierta) return;
+      fin();
       const enlace = document.createElement('a');
       enlace.href = 'https://play.google.com/store/apps/details?id=com.google.ar.core'; enlace.textContent = 'Comprobarlo en Play Store';
       // Chrome dice "compatible" en algunos equipos que Google no admite: solo se sabe al intentarlo.
@@ -68,8 +90,11 @@ export function iniciarAR(app: HTMLElement) {
       if (motivo) console.warn('AR:', motivo);
       mensaje.hidden = false;
     };
-    setTimeout(revisar, 5000);
+    revisar();
   });
+
+  // El aviso tapa parte del envase: se quita al tocarlo o al seguir usando el visor.
+  for (const e of [visor, mensaje]) e.addEventListener('pointerdown', (ev) => { if (!(ev.target as HTMLElement).closest('a')) mensaje.hidden = true; });
 
   // iPhone: el archivo se descarga mientras la persona mira el envase, para que el AR abra antes.
   if (iphone) {
@@ -84,7 +109,8 @@ export function iniciarAR(app: HTMLElement) {
       }, pausa);
     };
     if (app.dataset.entrada !== undefined) adelantar(0); // desde el catalogo, el AR es lo primero
-    visor.addEventListener('load', () => adelantar());
+    let primera = true; // al probar varios colores solo se descarga el ultimo
+    visor.addEventListener('load', () => { adelantar(primera ? 1500 : 4000); primera = false; });
   }
 
   // En el AR la pagina no recibe cuadros de animacion: se consulta con un reloj.
@@ -92,7 +118,7 @@ export function iniciarAR(app: HTMLElement) {
     const p = leerEscala(visor);
     if (p === previo) return;
     previo = p; mostrarEscala(rotulo, p);
-    guia.textContent = p === 100 ? REAL : `Está al ${p} % de su tamaño real. Acércalo a 100 % y se ajusta solo.`;
+    guia.textContent = p === 100 ? REAL : `Está al ${p} % de su tamaño real. Cerca del 100 % se ajusta solo.`;
   };
 
   /** Al salir del AR el visor pierde el encuadre y el envase queda corrido: se vuelve a pedir. */

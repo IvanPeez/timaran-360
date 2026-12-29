@@ -10,17 +10,23 @@
     "panel-ar": "node herramientas/panel-ar.mjs",
     "qr": "node herramientas/qr.mjs",
     "paginas": "node herramientas/paginas.mjs",
-    "miniaturas": "node herramientas/miniaturas.mjs"
+    "miniaturas": "node herramientas/miniaturas.mjs",
+    "ligeros": "node herramientas/ligeros.mjs",
+    "derivados": "npm run ligeros && npm run panel-ar"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",
     "astro": "^7.5.3",
-    "gsap": "^3.15.1",
     "three": "^0.183.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2"
   }
 }
