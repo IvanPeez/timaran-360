@@ -12,8 +12,8 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Modo cámara (retirado de la vista, se abre con `?camara=1`): el navegador solo abre la cámara en `localhost` o con HTTPS. En computador el botón aparece únicamente con `npm run dev`. Para quitarlo: `web/src/scripts/camara.ts`, el botón, el video y los estilos marcados "Modo camara" en `Visor.astro`.
 - El primer envase es Vale, de 100 ml. Su identificador sigue siendo `envase-01` y forma parte del enlace del QR: hay que fijarlo antes de imprimir.
 - Sin probar en AR: los colores nuevos en iPhone y todo en Android.
-- Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y ya está en la web local; falta publicarlo y confirmar la capacidad (el modelo da unos 88 ml).
-- Nada está publicado en timaran.co. La página de prueba en internet solo tiene a Vale.
+- Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026. Capacidad confirmada por el usuario: 110 ml. La portada abre con Vale (el de menor `orden`).
+- Nada está publicado en timaran.co. La página de prueba en internet tiene a Vale y Rassas. Pendiente: confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
 
 ## Continuar en otro equipo
 1. Instala Git, Node.js 22 o superior, Python 3 y Claude Code. Blender 5.1 o superior solo hace falta para cambiar el modelo.

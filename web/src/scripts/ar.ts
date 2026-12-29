@@ -5,6 +5,7 @@
 import type { ModelViewerElement } from '@google/model-viewer';
 import base from '../datos/camara.json';
 import { camaraDe } from '../datos/encuadrar';
+import { anclarEnMesa } from './anclar';
 import { mostrarEscala } from './escala';
 
 const REAL = 'Fijo y a tamaño real. Arrástralo para moverlo; con dos dedos lo giras o cambias su tamaño.';
@@ -20,7 +21,7 @@ export function iniciarAR(app: HTMLElement) {
   const visor = app.querySelector<HTMLElement>('#visor')!, tarjeta = app.querySelector<HTMLElement>('.tarjeta')!;
   const guia = app.querySelector<HTMLElement>('#guia-ar')!, sitio = document.createComment('tarjeta');
   const rotulo = app.querySelector<HTMLElement>('#escala')!, sitioRotulo = document.createComment('escala');
-  let reloj = 0, previo = 100;
+  let reloj = 0, previo = 100, buscando = 0;
 
   const mv = visor as ModelViewerElement, mensaje = app.querySelector<HTMLElement>('#mensaje-camara')!;
   const boton = app.querySelector<HTMLButtonElement>('#verar')!, android = /Android/.test(navigator.userAgent);
@@ -37,6 +38,8 @@ export function iniciarAR(app: HTMLElement) {
   if (xr?.requestSession) {
     const pedir = xr.requestSession.bind(xr);
     xr.requestSession = async (...a) => {
+      const o = a[1] as { optionalFeatures?: string[] } | undefined; // las anclas mantienen el envase en su sitio (anclar.ts)
+      if (a[0] === 'immersive-ar' && o) a[1] = { ...o, optionalFeatures: [...(o.optionalFeatures ?? []), 'anchors'] };
       pidiendo = true;
       try { const s = await pedir(...a); motivo = 'se cerró al empezar'; return s; } catch (e) { motivo = `${(e as Error).name}: ${(e as Error).message}`; throw e; } finally { pidiendo = false; }
     };
@@ -44,6 +47,7 @@ export function iniciarAR(app: HTMLElement) {
   // Android necesita el modelo cargado para abrir; hasta entonces el boton lo dice.
   const rotuloBoton = boton.textContent!;
   if (android) {
+    visor.addEventListener('load', () => { if (!anclarEnMesa(visor)) console.warn('AR: el visor cambio por dentro, no se pudo anclar'); }, { once: true });
     boton.disabled = true; boton.textContent = 'Preparando…';
     const lista = () => { boton.disabled = false; boton.textContent = rotuloBoton; };
     visor.addEventListener('load', lista, { once: true }); visor.addEventListener('error', lista, { once: true });
@@ -118,7 +122,7 @@ export function iniciarAR(app: HTMLElement) {
   const vigilar = () => {
     const p = leerEscala(visor);
     if (p === previo) return;
-    previo = p; mostrarEscala(rotulo, p);
+    previo = p; mostrarEscala(rotulo, p); visor.dispatchEvent(new CustomEvent('ar-escala', { detail: p }));
     guia.textContent = p === 100 ? REAL : `Está al ${p} % de su tamaño real. Cerca del 100 % se ajusta solo.`;
   };
 
@@ -135,17 +139,19 @@ export function iniciarAR(app: HTMLElement) {
     if (status === 'session-started') {
       abierta = true;
       app.querySelector<HTMLElement>('#tab-colores')!.click();
-      guia.textContent = 'Apunta a la mesa y mueve el celular despacio.';
+      guia.textContent = 'Mira la mesa desde arriba y mueve el celular despacio hacia los lados.';
+      buscando = window.setTimeout(() => { guia.textContent = 'Aún no veo la mesa. Sube un poco el celular, apunta hacia abajo y busca una parte con objetos o textura.'; }, 8000);
       tarjeta.before(sitio); tarjeta.dataset.ar = '';
       tarjeta.classList.add('interactive'); // tocar la tarjeta no mueve el envase
       rotulo.before(sitioRotulo);
       visor.append(tarjeta, rotulo);
       previo = 100; clearInterval(reloj); reloj = window.setInterval(vigilar, 80);
     } else if (status === 'object-placed') {
+      clearTimeout(buscando);
       if (previo === 100) guia.textContent = REAL; // tambien avisa al soltarlo despues de moverlo
     } else if (sitio.isConnected) { // termino o fallo: la tarjeta vuelve a su lugar
       delete tarjeta.dataset.ar; tarjeta.classList.remove('interactive');
-      clearInterval(reloj);
+      clearInterval(reloj); clearTimeout(buscando);
       sitio.replaceWith(tarjeta); sitioRotulo.replaceWith(rotulo);
     }
   });

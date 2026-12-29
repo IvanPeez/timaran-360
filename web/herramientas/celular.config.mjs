@@ -24,6 +24,15 @@ const registro = `<script>(() => {
   addEventListener('load', async () => {
     const v = document.querySelector('#visor');
     v.addEventListener('ar-status', (e) => enviar('AR', { estado: e.detail.status }));
+    v.addEventListener('ar-ancla', (e) => enviar('ancla', e.detail));
+    // Solo en esta prueba: distancia que el telefono cree tener al envase, para compararla con un metro.
+    const metro = document.createElement('p'); metro.style.cssText = 'margin:0;text-align:center;font-size:20px'; let anotado = 0;
+    v.addEventListener('ar-status', (e) => { if (e.detail.status === 'session-started') document.querySelector('.tarjeta').append(metro); else if (e.detail.status === 'not-presenting') metro.remove(); });
+    v.addEventListener('ar-distancia', ({ detail: d }) => {
+      metro.textContent = 'Distancia al envase: ' + Math.round(d.metros * 100) + ' cm';
+      if (Date.now() - anotado > 3000) { anotado = Date.now(); enviar('distancia', { cm: Math.round(d.metros * 100), adivina: d.adivina }); }
+    });
+    let escala = 0; v.addEventListener('ar-escala', (e) => { clearTimeout(escala); escala = setTimeout(() => enviar('tamano', { porcentaje: e.detail }), 500); });
     document.querySelector('#verar').addEventListener('click', () => enviar('toca Ver en mi mesa', { puede: v.canActivateAR }));
     document.querySelector('#usar-camara').addEventListener('click', () => enviar('toca Camara'));
     enviar('abre', { seguro: isSecureContext, camara: !!original, permiso: await permiso(), boton: !document.querySelector('#usar-camara').hidden, webxr: await (navigator.xr?.isSessionSupported('immersive-ar').catch(() => 'error') ?? 'no existe') });
@@ -39,8 +48,8 @@ const servidorDePrueba = { name: 'servidor-de-prueba', configurePreviewServer(se
       return;
     }
     if (ruta.endsWith('.usdz')) r.setHeader('Content-Type', 'model/vnd.usdz+zip'); // el AR de iPhone lo pide
-    const id = ruta.match(/^\/envase\/([\w-]+)\/?$/)?.[1];
-    const pagina = new URL(id ? `../dist/envase/${id}/index.html` : '../dist/index.html', import.meta.url);
+    const id = ruta.match(/^\/((?:envase|ar)\/[\w-]+)\/?$/)?.[1]; // tambien la entrada de los QR
+    const pagina = new URL(id ? `../dist/${id}/index.html` : '../dist/index.html', import.meta.url);
     if ((!id && ruta !== '/') || !existsSync(pagina)) return seguir();
     r.setHeader('Content-Type', 'text/html; charset=utf-8'); r.setHeader('Cache-Control', 'no-store');
     r.end(readFileSync(pagina, 'utf8').replace('</head>', `${registro}</head>`));

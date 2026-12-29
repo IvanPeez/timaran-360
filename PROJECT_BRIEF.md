@@ -90,7 +90,7 @@ Lenis no se incluye: la pantalla principal es una app sin scroll largo, y el ges
 ## 6. Estructura
 | Ruta | Contenido |
 |---|---|
-| `/` | Abre el último envase publicado `[supuesto]` |
+| `/` | Abre con Vale (el envase de menor `orden`), decidido el 29-12-2026 |
 | `/ar/[id]/?color=humo` | Entrada desde el catálogo (QR o enlace): el envase y un solo botón que abre el AR; al cerrarlo queda el visor |
 | `/envase/[id]/?color=humo` | Visor de un envase |
 
@@ -136,7 +136,7 @@ Se animan `transform` (o `translate` y `scale`) y `opacity`; las excepciones son
 
 ### Límites del AR
 - **iPhone:** al abrir el AR manda la interfaz de Apple. Ahí no se pueden mostrar nuestros paneles, medidas ni colores.
-- **Android:** en los equipos compatibles, el envase queda fijo en la mesa y nuestra tarjeta de colores se ve encima. Programado el 28-12-2026; falta probarlo en un equipo real.
+- **Android:** en los equipos compatibles, el envase queda fijo en la mesa y nuestra tarjeta de colores se ve encima. Probado en un Samsung S22 el 29-12-2026: abría, pero el envase se movía al caminar. Corregido ese día en `web/src/scripts/anclar.ts` (se coloca en el punto real de la mesa y usa un ancla del sistema); en la segunda prueba quedó fijo, pero tardaba en aparecer y a veces flotaba. Se corrigió la búsqueda de la mesa y la altura se revisa todo el tiempo; falta confirmarlo en el equipo.
 - **AR con panel (aprobado en iPhone el 29-12-2026):** un solo botón, "Ver en mi mesa". En iPhone, un panel 3D que se toca dentro del AR. En Android, nuestra tarjeta sobre el AR de la página y, si no abre, el AR de Google; falta probarlo en un Android compatible: el primero probado no lo es (Play Store no permite instalar Servicios de Google Play para RA). En esos equipos la página lo avisa y queda el visor 3D.
 - **Modo cámara (prototipo de W5, retirado de la vista el 28-12-2026):** sobre un video el envase no puede quedar completamente fijo. El código sigue y se abre con `?camara=1`. La cámara del celular como fondo de la página, con el envase y los paneles encima. Se ofrece en iPhone y Android. Con "Fijar aquí" el envase se queda en su punto: el giroscopio mide el giro y la textura de la mesa corrige el pulso y los pasos cortos (`fijar.ts`, `rastro.ts`). Sobre una superficie lisa solo queda el giroscopio y tiembla. Siempre se ve la misma cara y no está a escala exacta. Por eso complementa al AR, no lo reemplaza, y la tarjeta avisa que no se ve a tamaño real. La imagen no se graba ni sale del equipo. La cámara se apaga al cerrar el modo, al abrir el AR, al ocultar la página y al pasar a otro envase.
 
