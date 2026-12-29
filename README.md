@@ -12,7 +12,8 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Modo cámara (retirado de la vista, se abre con `?camara=1`): el navegador solo abre la cámara en `localhost` o con HTTPS. En computador el botón aparece únicamente con `npm run dev`. Para quitarlo: `web/src/scripts/camara.ts`, el botón, el video y los estilos marcados "Modo camara" en `Visor.astro`.
 - El primer envase es Vale, de 100 ml. Su identificador sigue siendo `envase-01` y forma parte del enlace del QR: hay que fijarlo antes de imprimir.
 - Sin probar en AR: los colores nuevos en iPhone y todo en Android.
-- Nada está publicado.
+- Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y ya está en la web local; falta publicarlo y confirmar la capacidad (el modelo da unos 88 ml).
+- Nada está publicado en timaran.co. La página de prueba en internet solo tiene a Vale.
 
 ## Continuar en otro equipo
 1. Instala Git, Node.js 22 o superior, Python 3 y Claude Code. Blender 5.1 o superior solo hace falta para cambiar el modelo.
@@ -29,7 +30,7 @@ Ver la aplicación: `cd web`, la primera vez `npm install`, luego `npm run dev`,
 
 No hay que tocar código. El enlace queda en `/envase/<id>?color=<color>`.
 
-`scripts/42_preparar_web.py --envase <id>` hace los pasos 1 a 3 a partir de los modelos exportados. Se editan a mano el nombre del envase, el orden y las muestras de color.
+`scripts/42_preparar_web.py` es solo para Vale. Para los envases de `envases/`, desde la raíz: `node envases/comun/preparar_web.mjs envase-02 aprobado_v05 rassas` hace los pasos 1 y 2. Luego, desde `web/`: `npm run miniaturas` y `npm run derivados`. Se editan a mano el nombre del envase, el orden y las muestras de color.
 
 Antes de empezar a trabajar: `git pull`. Al terminar: guardar los cambios con un commit y `git push`. Los archivos `.blend` no se pueden combinar, así que conviene no editarlos en los dos equipos a la vez.
 

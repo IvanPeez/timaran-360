@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rassas: prueba de colores</title>
+<link rel="icon" href="data:,">
+<script type="module" src="/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;font:16px/1.4 system-ui,sans-serif;color:#23212b;background:linear-gradient(#ebe9e4 60%,#d8d4cb)}
+model-viewer{width:100%;height:100%;min-width:0;min-height:0;--poster-color:transparent}
+.panel{background:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+p{margin:0;text-align:center}
+.fila{display:flex;gap:8px;max-width:460px;width:100%;margin:auto}
+button{flex:1;min-height:48px;border-radius:10px;border:1px solid #23212b;background:#fff;color:inherit;font:600 16px system-ui,sans-serif}
+.colores{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px;width:100%;margin:auto}
+.colores button{display:flex;align-items:center;justify-content:center;gap:8px;border-color:#c9c5bc}
+.colores button[aria-pressed=true]{border:2px solid #23212b}
+.colores i{width:18px;height:18px;border-radius:50%;border:1px solid #0003}
+#ar{background:#23212b;color:#fff}
+</style>
+</head>
+<body>
+<model-viewer id="v" src="rassas_transparente.glb" ios-src="rassas_transparente.usdz" alt="Envase Rassas en 3D" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="none" camera-orbit="20deg 80deg 105%" shadow-intensity="0.6" environment-image="neutral" tone-mapping="neutral"><span slot="ar-button"></span></model-viewer>
+<div class="panel">
+<div class="colores">
+<button data-c="transparente" aria-pressed="true"><i style="background:#e6eff0"></i>Transparente</button>
+<button data-c="dorado" aria-pressed="false"><i style="background:#d8cc72"></i>Dorado</button>
+<button data-c="rojo" aria-pressed="false"><i style="background:linear-gradient(#d3000c 45%,#3a1214)"></i>Rojo</button>
+<button data-c="negro" aria-pressed="false"><i style="background:#0c0c0d"></i>Negro</button>
+</div>
+<div class="fila"><button id="ar">Ver en mi mesa</button></div>
+<p id="nota"></p>
+</div>
+<script>
+const v = document.querySelector('#v'), nota = document.querySelector('#nota');
+const colores = [...document.querySelectorAll('[data-c]')];
+for (const b of colores) b.addEventListener('click', () => {
+  for (const x of colores) x.setAttribute('aria-pressed', x === b);
+  nota.textContent = 'Cargando…'; v.exposure = b.dataset.c === 'dorado' ? 1.9 : 1; v.src = `rassas_${b.dataset.c}.glb`; v.iosSrc = `rassas_${b.dataset.c}.usdz`;
+});
+v.addEventListener('load', () => nota.textContent = '');
+v.addEventListener('error', () => nota.textContent = 'No se pudo cargar. Revisa la wifi y recarga la página.');
+document.querySelector('#ar').addEventListener('click', () => v.canActivateAR ? v.activateAR() : nota.textContent = 'Este equipo no permite el AR. Ábrelo en el celular.');
+</script>
+</body>
+</html>

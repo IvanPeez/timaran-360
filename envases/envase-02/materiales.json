@@ -1,0 +1,15 @@
+{
+ "nota": "Colores estimados desde las fotos, en luz lineal. vidrio_paso: luz que queda tras cruzar 75 mm de vidrio macizo. tinte: luz que deja pasar cada capa de pintura exterior, por altura en mm. opaco: [color, metal, rugosidad]. tapa y cordon: [color, metal, rugosidad].",
+ "vidrio_paso": [0.70, 0.80, 0.825],
+ "vidrio_ior": 1.5,
+ "valvula_color": [0.88, 0.9, 0.91],
+ "valvula_rugosidad": 0.25,
+ "tubo_color": [0.95, 0.96, 0.97],
+ "tubo_rugosidad": 0.12,
+ "variantes": {
+  "transparente": {"nombre": "Transparente",  "muestra": ["#2a262a", "#eef3f4", "#d5e0e2"], "tapa": [[0.105, 0.088, 0.096], 1, 0.05], "cordon": [[0.21, 0.19, 0.2], 1, 0.13]},
+  "dorado": {"nombre": "Dorado espejo",  "muestra": ["#d9bd8c", "#e3d77e", "#a89a45"], "exposicion": 1.9, "opaco": [[0.70, 0.61, 0.18], 1, 0.04], "opaco_visor": [[1.0, 0.86, 0.36], 1, 0.03], "tapa_visor": [[1.0, 0.80, 0.50], 1, 0.06], "cordon_visor": [[1.0, 0.82, 0.55], 1, 0.2], "tapa": [[0.70, 0.56, 0.31], 1, 0.05], "cordon": [[0.74, 0.60, 0.36], 1, 0.13]},
+  "rojo": {"nombre": "Rojo degradado a negro",  "muestra": ["#0c0c0e", "#d9121b", "#3a1214"], "tinte": [[0, 0.27, 0.10, 0.10], [14, 0.27, 0.10, 0.10], [28, 0.42, 0.06, 0.06], [46, 0.86, 0.035, 0.045], [105, 0.96, 0.03, 0.045]], "tapa": [[0.004, 0.004, 0.005], 0, 0.06], "cordon": [[0.006, 0.006, 0.007], 0, 0.2]},
+  "negro": {"nombre": "Negro brillante",  "muestra": ["#050506", "#101012", "#1c1c1f"], "opaco": [[0.003, 0.003, 0.003], 0, 0.04], "tapa": [[0.004, 0.004, 0.005], 0, 0.06], "cordon": [[0.006, 0.006, 0.007], 0, 0.2]}
+ }
+}

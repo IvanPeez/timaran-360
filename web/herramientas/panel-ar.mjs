@@ -181,8 +181,8 @@ function escena(e, porColor, inicial) {
   const ids = e.colores.map((c) => c.id), clave = (c) => 'color_' + c.replace(/\W/g, '_'), grupo = (c) => `${S0}/${clave(c)}`;
   const { alto, ancho, fondo } = e.medidas_mm, bx = (i) => (i - (ids.length - 1) / 2) * 15, by = 0, x = ancho / 2, z = fondo / 2;
   const enPanel = (c) => ` def Xform "Lamina" {\n  double3 xformOp:translate = ${v3([0, PANEL.y, PANEL.z])}\n  float xformOp:rotateX = ${PANEL.giro}\n  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]\n${c} }\n`;
-  // Los colores con vidrio comparten la malla del primero y solo cambian sus materiales.
-  const comun = ids.find((c) => porColor[c].textura), M = porColor[comun].mat;
+  // Los colores con vidrio comparten la malla del primero y solo cambian sus materiales. Los que traen varias texturas van completos.
+  const comun = ids.find((c) => porColor[c].textura), M = porColor[comun]?.mat;
   const cambiar = (c) => c === comun || !porColor[c].textura ? '' : `  over "_materials" {\n${['tapa', 'valvula', 'tubo', 'vidrio'].map((q) => {
     const v = Object.entries(porColor[c].mat[q].valores).map(([k, n]) => `     ${k === 'diffuseColor' ? 'color3f' : 'float'} inputs:${k} = ${Array.isArray(n) || ArrayBuffer.isView(n) ? `(${[...n].map(f).join(', ')})` : f(n)}`).join('\n');
     return `   over "${M[q].nombre}" {\n    over "Principled_BSDF" {\n${v}\n    }\n${q === 'vidrio' ? `    over "Image_Texture" {\n     asset inputs:file = @./textures/${porColor[c].textura}@\n    }\n` : ''}   }\n`;
@@ -279,6 +279,16 @@ try {
     const porColor = {}, texturas = [], modelos = [];
     for (const { id: c } of e.colores) {
       const z = abrir(join(carpeta, `${c}.usdz`)), usdc = Object.entries(z).find(([n]) => n.endsWith('.usdc'))[1], tex = Object.entries(z).find(([n]) => n.endsWith('.png'));
+      const varias = Object.entries(z).filter(([n]) => n.endsWith('.png'));
+      if (varias.length > 1) { // tapa con trenzado, por ejemplo: cada color lleva su modelo y sus texturas
+        porColor[c] = {}; modelos.push([`${c}.usdc`, usdc, false]);
+        for (const [n, png] of varias) {
+          const previa = texturas.find(([q]) => q === n);
+          if (!previa) texturas.push([n, (await sharp(png).metadata()).width > LADO ? await aligerar(png) : png, crc(png)]);
+          else if (previa[2] !== crc(png)) throw new Error(`Dos colores de ${id} usan texturas distintas con el mismo nombre: ${n}`);
+        }
+        continue;
+      }
       const igual = tex && texturas.find(([, , huella]) => huella === crc(tex[1])); // dos cristales con distinta tapa comparten vidrio
       porColor[c] = { mat: materiales(usdc), textura: tex && (igual ? igual[0].split('/').at(-1) : modelos.some(([, , v]) => v) ? `vidrio_${c}.png` : tex[0].split('/').at(-1)) }; // el primero conserva el nombre que su modelo espera
       if (tex && !igual) texturas.push([`textures/${porColor[c].textura}`, await aligerar(tex[1]), crc(tex[1])]);

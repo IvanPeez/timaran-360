@@ -13,6 +13,12 @@ async function aligerar(glb) {
   const largo = glb.readUInt32LE(12), j = JSON.parse(glb.subarray(20, 20 + largo)), bin = glb.subarray(28 + largo);
   const normales = new Set(), uvs = new Set();
   for (const m of j.meshes) for (const { attributes: a } of m.primitives) { normales.add(a.NORMAL); if (a.TEXCOORD_0 !== undefined) uvs.add(a.TEXCOORD_0); }
+  // Una textura que se repite usa coordenadas mayores que 1: esas se quedan en 32 bits.
+  for (const i of uvs) {
+    const a = j.accessors[i], v = j.bufferViews[a.bufferView], ini = (v.byteOffset ?? 0) + (a.byteOffset ?? 0), salto = v.byteStride ?? 8;
+    for (let k = 0; k < a.count * 2; k++) { const q = bin.readFloatLE(ini + (k >> 1) * salto + (k & 1) * 4); if (q < -1e-4 || q > 1.0001) { uvs.delete(i); break; } }
+  }
+  const relieves = new Set((j.materials ?? []).filter((m) => m.normalTexture).map((m) => j.textures[m.normalTexture.index].source));
   const vistas = [], partes = []; let pos = 0;
   const sumar = (b, extra = {}) => { const r = (4 - b.length % 4) % 4; vistas.push({ buffer: 0, byteOffset: pos, byteLength: b.length, ...extra }); partes.push(b, Buffer.alloc(r)); pos += b.length + r; return vistas.length - 1; };
   j.accessors.forEach((a, i) => {
@@ -26,7 +32,7 @@ async function aligerar(glb) {
     } else if (uvs.has(i)) {
       const b = Buffer.alloc(a.count * 4);
       for (let k = 0; k < a.count; k++) for (let c = 0; c < 2; c++) {
-        const q = leer(k, c); if (q < -1e-4 || q > 1.0001) throw new Error('Hay coordenadas de textura fuera de 0 a 1');
+        const q = leer(k, c);
         b.writeUInt16LE(Math.round(Math.max(0, Math.min(1, q)) * 65535), k * 4 + c * 2);
       }
       Object.assign(a, { bufferView: sumar(b, { byteStride: 4, target: 34962 }), componentType: 5123, normalized: true }); delete a.min; delete a.max;
@@ -37,9 +43,9 @@ async function aligerar(glb) {
     }
   });
   const usa = new Set([...(j.extensionsUsed ?? []), 'KHR_mesh_quantization']), exige = new Set([...(j.extensionsRequired ?? []), 'KHR_mesh_quantization']);
-  for (const i of j.images ?? []) {
+  for (const [n, i] of (j.images ?? []).entries()) {
     const v = j.bufferViews[i.bufferView], png = bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength);
-    i.bufferView = sumar(await sharp(png).webp({ quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true, exact: true }).toBuffer()); i.mimeType = 'image/webp';
+    i.bufferView = sumar(await sharp(png).webp(relieves.has(n) ? { lossless: true, effort: 6 } : { quality: 82, alphaQuality: 90, effort: 6, smartSubsample: true, exact: true }).toBuffer()); i.mimeType = 'image/webp';
     usa.add('EXT_texture_webp'); exige.add('EXT_texture_webp');
   }
   for (const t of j.textures ?? []) { t.extensions = { ...t.extensions, EXT_texture_webp: { source: t.source } }; delete t.source; }

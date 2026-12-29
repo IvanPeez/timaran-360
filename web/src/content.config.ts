@@ -14,12 +14,13 @@ const envases = defineCollection({
     capacidad_ml: z.number().optional(),
     medidas_mm: z.object({
       alto: z.number(), ancho: z.number(), fondo: z.number(),
-      tapa: z.number(), panel_ancho: z.number(), panel_alto: z.number(),
+      tapa: z.number(), panel_ancho: z.number().optional(), panel_alto: z.number().optional(), // no todos los envases tienen panel
     }),
     colores: z.array(z.object({
       id: z.string(),
       nombre: z.string(),
       muestra: z.tuple([hex, hex, hex]).describe('tapa, parte alta y parte baja del vidrio'),
+      exposicion: z.number().optional().describe('luz del visor para este color; 1 si falta'),
     })).min(1),
   }),
 });

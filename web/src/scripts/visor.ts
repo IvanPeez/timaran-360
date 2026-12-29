@@ -1,6 +1,7 @@
 import '@google/model-viewer';
 import type { ModelViewerElement } from '@google/model-viewer';
-import camara from '../datos/camara.json';
+import base from '../datos/camara.json';
+import { camaraDe } from '../datos/encuadrar';
 import { enlaceCotizar } from '../datos/contacto';
 import { cm } from '../datos/formato';
 import { RAIZ, enlaceEnvase } from '../datos/ruta';
@@ -8,7 +9,8 @@ import { mostrarEscala } from './escala';
 import { focal } from './fijar';
 
 type V3 = [number, number, number];
-interface Color { id: string; nombre: string; luz: string }
+interface Color { id: string; nombre: string; luz: string; exposicion?: number }
+let camara = base; // se ajusta a la altura del envase en iniciarVisor
 interface Datos { id: string; nombre: string; ml?: number; medidas: Record<'alto' | 'ancho' | 'fondo', number>; colores: Color[] }
 interface Linea { p: string; q: string; trazos: SVGLineElement[] }
 
@@ -242,6 +244,7 @@ export function iniciarVisor(app: HTMLElement) {
   const datos: Datos = JSON.parse(app.dataset.visor!);
   const $ = <T extends HTMLElement>(id: string) => app.querySelector<T>(`#${id}`)!;
   const visor = $<ModelViewerElement>('visor'), fallo = $('fallo');
+  camara = camaraDe(base, datos.medidas.alto);
   const cotas = crearCotas(visor, $('objeto'), datos.medidas);
   const radios = [...app.querySelectorAll<HTMLInputElement>('input[name=color]')];
   const fichas = [...app.querySelectorAll<HTMLAnchorElement>('[data-envase]')];
@@ -274,9 +277,10 @@ export function iniciarVisor(app: HTMLElement) {
     if (cambia) app.classList.add('cambiando');
     const ruta = `${RAIZ}modelos/${datos.id}/${c.id}`;
     fallo.hidden = true;
-    // iPhone: un archivo con los seis colores y un panel que se toca dentro del AR (npm run panel-ar).
+    // iPhone: un archivo con todos los colores y un panel que se toca dentro del AR (npm run panel-ar).
     visor.setAttribute('ios-src', `${RAIZ}modelos/${datos.id}/panel/${c.id}.usdz`);
     visor.src = ligero ? ruta.replace(/([^/]+)$/, 'ligero/$1.glb') : `${ruta}.glb`;
+    visor.exposure = c.exposicion ?? 1;
     const rotulo = $('color-actual'); rotulo.textContent = c.nombre;
     if (cambia && !quieto.matches) rotulo.animate({ opacity: [0, 1], filter: ['blur(6px)', 'blur(0)'], translate: ['0 6px', '0 0'] }, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
     app.style.setProperty('--luz', c.luz); // cada color recibe el haz desde otro punto de la pared

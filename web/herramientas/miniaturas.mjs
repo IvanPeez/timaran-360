@@ -10,6 +10,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { camaraDe } from '../src/datos/encuadrar.js';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const MODELOS = join(WEB, 'public/modelos'), DATOS = join(WEB, 'src/content/envases');
@@ -21,10 +22,11 @@ const encuadre = existsSync(ENCUADRE) ? JSON.parse(readFileSync(ENCUADRE, 'utf8'
 const pendientes = [];
 for (const f of readdirSync(DATOS).filter((n) => n.endsWith('.json'))) {
   const id = f.slice(0, -5);
-  for (const { id: color } of JSON.parse(readFileSync(join(DATOS, f), 'utf8')).colores) {
+  const { colores, medidas_mm } = JSON.parse(readFileSync(join(DATOS, f), 'utf8'));
+  for (const { id: color, exposicion = 1 } of colores) {
     const glb = join(MODELOS, id, `${color}.glb`), webp = join(MODELOS, id, `${color}.webp`);
     if (!existsSync(glb)) { console.error(`FALTA ${id}/${color}.glb`); process.exitCode = 1; continue; }
-    if (todas || !encuadre[id] || !existsSync(webp) || statSync(webp).mtimeMs < statSync(glb).mtimeMs) pendientes.push({ id, ruta: `${id}/${color}`, webp });
+    if (todas || !encuadre[id] || !existsSync(webp) || statSync(webp).mtimeMs < statSync(glb).mtimeMs) pendientes.push({ id, ruta: `${id}/${color}`, webp, alto: medidas_mm.alto, exposicion });
   }
 }
 if (!pendientes.length) { console.log('Las miniaturas estan al dia.'); process.exit(); }
@@ -33,20 +35,21 @@ const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((r) => r && existsSync(r));
 if (!chrome) { console.error('No encontre Chrome ni Edge. Indica la ruta en la variable CHROME.'); process.exit(1); }
 
-// La camara sale de datos/camara.json, la misma que usa la pagina.
+// La camara sale de datos/camara.json, la misma que usa la pagina, ajustada a la altura de cada envase.
 const camara = JSON.parse(readFileSync(join(WEB, 'src/datos/camara.json'), 'utf8'));
 const pagina = `<!doctype html><style>body{margin:0}model-viewer{display:block;width:${LADO}px;height:${LADO}px;background:transparent;--poster-color:transparent;--progress-bar-color:transparent}</style>
 <script type="module" src="/visor.js"></script>
 <model-viewer id="v" camera-orbit="${camara.entrada}" camera-target="${camara.objetivo}" field-of-view="${camara.campo}" min-camera-orbit="${camara.minimo}" max-camera-orbit="${camara.maximo}" shadow-intensity="${camara.sombra}" shadow-softness="${camara.suavidad}" interaction-prompt="none"></model-viewer>
 <script>
   const v = document.querySelector('#v');
-  window.tomar = (ruta) => new Promise((si, no) => {
+  window.tomar = (ruta, c, exposicion) => new Promise((si, no) => {
     v.addEventListener('error', () => no(new Error('no cargo ' + ruta)), { once: true });
     v.addEventListener('load', async () => {
       v.jumpCameraToGoal(); await new Promise((r) => setTimeout(r, 500));
       const ideal = await createImageBitmap(await v.toBlob({ idealAspect: true })); // solo interesa su proporcion
       si({ imagen: v.toDataURL('image/webp', .74), proporcion: ideal.width / ideal.height });
     }, { once: true });
+    v.minCameraOrbit = c.minimo; v.maxCameraOrbit = c.maximo; v.cameraTarget = c.objetivo; v.cameraOrbit = c.entrada; v.exposure = exposicion;
     v.src = '/modelos/' + ruta + '.glb';
   });
 </script>`;
@@ -77,8 +80,8 @@ try {
     if (await evaluar(`document.readyState === 'complete' && !!customElements.get('model-viewer') && !!window.tomar`).catch(() => false)) break;
     await new Promise((r) => setTimeout(r, 100));
   }
-  for (const { id, ruta, webp } of pendientes) {
-    const { imagen, proporcion } = await evaluar(`tomar(${JSON.stringify(ruta)})`);
+  for (const { id, ruta, webp, alto, exposicion } of pendientes) {
+    const { imagen, proporcion } = await evaluar(`tomar(${JSON.stringify(ruta)}, ${JSON.stringify(camaraDe(camara, alto))}, ${exposicion})`);
     const datos = Buffer.from(imagen.split(',')[1], 'base64');
     encuadre[id] = +proporcion.toFixed(3);
     writeFileSync(webp, datos); console.log('OK', `${ruta}.webp`, Math.round(datos.length / 1000), 'KB');

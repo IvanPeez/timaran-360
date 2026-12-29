@@ -6,11 +6,13 @@ import Icono from './Icono.astro';
 import { CATALOGO, enlaceCotizar } from '../datos/contacto';
 import { cm } from '../datos/formato';
 import { RAIZ, enlaceEnvase } from '../datos/ruta';
-import camara from '../datos/camara.json';
+import base from '../datos/camara.json';
+import { camaraDe } from '../datos/encuadrar';
 import encuadre from '../datos/encuadre.json';
 interface Props { envase: CollectionEntry<'envases'>; entrada?: boolean } // entrada: llega desde el catalogo (scripts/entrada.ts)
 const { envase, entrada } = Astro.props;
 const { nombre, capacidad_ml: ml, medidas_mm: m } = envase.data;
+const camara = camaraDe(base, m.alto);
 const LUZ = ['-6%', '9%', '-13%', '3%', '14%', '-1%']; // posicion del haz: se desplaza al cambiar de color
 const colores = envase.data.colores.map((c, i) => ({ ...c, luz: LUZ[i % LUZ.length] }));
 const modelos = `${RAIZ}modelos/${envase.id}/`;
@@ -86,7 +88,7 @@ const herramientas = [
           <div><dt>Ancho</dt><dd>{cm(m.ancho)}</dd></div>
           <div><dt>Fondo</dt><dd>{cm(m.fondo)}</dd></div>
           <div><dt>Tapa</dt><dd>{cm(m.tapa)}</dd></div>
-          <div class="amplia"><dt>Panel frontal</dt><dd>{cm(m.panel_ancho, m.panel_alto)}</dd></div>
+          {m.panel_ancho && m.panel_alto && <div class="amplia"><dt>Panel frontal</dt><dd>{cm(m.panel_ancho, m.panel_alto)}</dd></div>}
         </dl>
         <label class="interruptor">
           <span>Mostrar<span class="resto"> en el envase</span></span>

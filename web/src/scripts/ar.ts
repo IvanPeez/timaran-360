@@ -1,9 +1,10 @@
 /** Boton "Ver en mi mesa": el envase queda fijo y a tamano real, con colores y medidas dentro del AR.
- *  iPhone: Quick Look abre un archivo con los seis colores y un panel 3D que se toca (herramientas/panel-ar.mjs).
+ *  iPhone: Quick Look abre un archivo con todos los colores y un panel 3D que se toca (herramientas/panel-ar.mjs).
  *  Android: AR en la propia pagina (WebXR) con nuestra tarjeta encima; el visor solo muestra lo que tiene dentro,
  *  asi que la tarjeta entra en el mientras dura. Si no abre, el visor intenta con la app de Google (Scene Viewer). */
 import type { ModelViewerElement } from '@google/model-viewer';
-import camara from '../datos/camara.json';
+import base from '../datos/camara.json';
+import { camaraDe } from '../datos/encuadrar';
 import { mostrarEscala } from './escala';
 
 const REAL = 'Fijo y a tamaño real. Arrástralo para moverlo; con dos dedos lo giras o cambias su tamaño.';
@@ -125,7 +126,7 @@ export function iniciarAR(app: HTMLElement) {
   const encuadrar = async () => {
     const v = visor as ModelViewerElement;
     v.cameraTarget = 'auto auto auto'; await v.updateComplete;
-    v.cameraTarget = camara.objetivo; await v.updateComplete;
+    v.cameraTarget = camaraDe(base, JSON.parse(app.dataset.visor!).medidas.alto).objetivo; await v.updateComplete;
     v.jumpCameraToGoal();
   };
   visor.addEventListener('ar-status', (e) => {

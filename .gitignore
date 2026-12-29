@@ -2,6 +2,11 @@
 .mcp-blender/
 # Se regenera con los scripts 40 y 41 (los modelos aprobados estan en web/modelos y export/aprobado_*)
 export/final/
+envases/*/export/final/
+envases/*/export/muestra/texturas/
+envases/*/export/muestra/.vite/
+envases/*/blender/envase_trabajo.blend
+envases/*/blender/muestra_vidrio.blend
 blender/envase_ar_trabajo.blend
 *.blend1
 *.blend2

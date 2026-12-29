@@ -1,0 +1,50 @@
+{
+ "nombre": "Rassas",
+ "orden": 2,
+ "capacidad_ml": 110,
+ "medidas_mm": {
+  "alto": 135,
+  "ancho": 75,
+  "fondo": 27,
+  "tapa": 36
+ },
+ "colores": [
+  {
+   "id": "transparente",
+   "nombre": "Transparente",
+   "muestra": [
+    "#2a262a",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "dorado",
+   "nombre": "Dorado espejo",
+   "muestra": [
+    "#d9bd8c",
+    "#e3d77e",
+    "#a89a45"
+   ],
+   "exposicion": 1.9
+  },
+  {
+   "id": "rojo",
+   "nombre": "Rojo degradado a negro",
+   "muestra": [
+    "#0c0c0e",
+    "#d9121b",
+    "#3a1214"
+   ]
+  },
+  {
+   "id": "negro",
+   "nombre": "Negro brillante",
+   "muestra": [
+    "#050506",
+    "#101012",
+    "#1c1c1f"
+   ]
+  }
+ ]
+}
