@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bala: prueba de colores</title>
+<link rel="icon" href="data:,">
+<script type="module" src="/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;font:16px/1.4 system-ui,sans-serif;color:#23212b;background:linear-gradient(#ebe9e4 60%,#d8d4cb)}
+model-viewer{width:100%;height:100%;min-width:0;min-height:0;--poster-color:transparent}
+.panel{background:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+p{margin:0;text-align:center}
+.colores{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.colores button{width:44px;min-height:44px;padding:0;margin:0;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px #b9b6c2}
+.colores button[aria-pressed=true]{box-shadow:0 0 0 3px #23212b}
+#ar{min-height:48px;max-width:460px;width:100%;margin:auto;border-radius:10px;border:0;background:#23212b;color:#fff;font:600 16px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<model-viewer id="v" src="bala_azul.glb" ios-src="bala_azul.usdz" alt="Envase bala de 30 ml en 3D" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="none" camera-orbit="20deg 80deg 105%" shadow-intensity="0.6" environment-image="neutral" tone-mapping="neutral"><span slot="ar-button"></span></model-viewer>
+<div class="panel">
+<div class="colores" role="group" aria-label="Color de la tapa"><button data-c="dorado" style="--c:#d9b800" aria-label="Dorado" aria-pressed="false"></button><button data-c="azul" style="--c:#0a1fc4" aria-label="Azul" aria-pressed="true"></button><button data-c="negro" style="--c:#0d0b0f" aria-label="Negro" aria-pressed="false"></button><button data-c="morado" style="--c:#7a1fa8" aria-label="Morado" aria-pressed="false"></button><button data-c="fucsia" style="--c:#c41a90" aria-label="Fucsia" aria-pressed="false"></button><button data-c="plateado" style="--c:#d3d2ce" aria-label="Plateado" aria-pressed="false"></button></div>
+<div class="colores" role="group" aria-label="Cuerpo pintado" style="width:200px;margin:auto"><button data-c="rosa-viejo" data-pintado style="--c:linear-gradient(#efb693 38%,#b17784 38%)" aria-label="Rosa viejo" aria-pressed="false"></button><button data-c="azul-marino" data-pintado style="--c:linear-gradient(#dfdfe2 38%,#191b51 38%)" aria-label="Azul marino" aria-pressed="false"></button><button data-c="negro-satinado" data-pintado style="--c:linear-gradient(#5f5258 38%,#0d0e16 38%)" aria-label="Negro satinado" aria-pressed="false"></button><button data-c="celeste" data-pintado style="--c:linear-gradient(#efddb5 38%,#07addf 38%)" aria-label="Celeste" aria-pressed="false"></button><button data-c="naranja" data-pintado style="--c:linear-gradient(#0d03b1 38%,#df631f 38%)" aria-label="Naranja" aria-pressed="false"></button><button data-c="cafe" data-pintado style="--c:linear-gradient(#6c564d 38%,#71382c 38%)" aria-label="Café" aria-pressed="false"></button><button data-c="turquesa" data-pintado style="--c:linear-gradient(#aa4d03 38%,#3fa8b8 38%)" aria-label="Turquesa" aria-pressed="false"></button><button data-c="rosado" data-pintado style="--c:linear-gradient(#ecedef 38%,#cb858d 38%)" aria-label="Rosado" aria-pressed="false"></button></div>
+<button id="ar">Ver en mi mesa</button>
+<p id="nota">Transparente, tapa: Azul</p>
+</div>
+<script>
+const v = document.querySelector('#v'), nota = document.querySelector('#nota');
+v.addEventListener('error', () => nota.textContent = 'No se pudo cargar. Revisa la wifi y recarga la página.');
+const botones = [...document.querySelectorAll('[data-c]')];
+botones.forEach((b) => b.addEventListener('click', () => {
+  v.src = `bala_${b.dataset.c}.glb`; v.iosSrc = `bala_${b.dataset.c}.usdz`; nota.textContent = ('pintado' in b.dataset ? 'Pintado: ' : 'Transparente, tapa: ') + b.ariaLabel;
+  botones.forEach((x) => x.ariaPressed = x === b);
+}));
+document.querySelector('#ar').addEventListener('click', () => v.canActivateAR ? v.activateAR() : nota.textContent = 'Este equipo no permite el AR. Ábrelo en el celular.');
+</script>
+</body>
+</html>

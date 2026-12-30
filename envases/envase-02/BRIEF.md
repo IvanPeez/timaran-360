@@ -14,8 +14,8 @@ Las fases y las metas son las de `BRIEF.md` en la raíz. Aquí va solo lo propio
 - Fase 3 (detalle): aprobada, `blender/envase_v03.blend`. La tapa tiene unos 176.000 triángulos: es la versión detallada para hornear el relieve en la fase 5.
 - Fase 4 (materiales): aprobada, `blender/envase_v04.blend`. Cuatro colores en `materiales.json`: transparente, dorado espejo, rojo degradado a negro translúcido y negro brillante.
 - Fase 5 (optimización): aprobada, `blender/envase_v05.blend` y `export/aprobado_v05/`. Entre 21.540 y 23.356 triángulos; GLB de 2,87 MB como máximo y USDZ de 3,13 MB.
-- Fase 6 (web y QR): aprobada tras abrirla en un iPhone. El modelo no cambió: la última versión sigue siendo `blender/envase_v05.blend`. Sin publicar: los QR apuntan a la página de prueba, que aún no tiene a Rassas.
-- Capacidad: la cavidad da 88 ml con el grosor de pared que se ve en las fotos, no 110. Falta confirmar el dato o el fondo.
+- Fase 6 (web y QR): aprobada tras abrirla en un iPhone. El modelo no cambió: la última versión sigue siendo `blender/envase_v05.blend`. Publicada el 29-12-2026 en www.timaran.co/360/ar/rassas-110/ y en la página de prueba.
+- Capacidad: 110 ml, confirmada por el usuario. La cavidad del modelo da 88 ml con el grosor de pared que se ve en las fotos; no cambia las medidas de afuera.
 
 ## Por decidir
 - [x] Alto total: 135 mm (decisión de Timarán; las fotos sugieren unos 131).

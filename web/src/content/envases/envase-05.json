@@ -1,0 +1,141 @@
+{
+ "nombre": "Bala",
+ "enlace": "bala-30",
+ "orden": 5,
+ "capacidad_ml": 30,
+ "medidas_mm": {
+  "alto": 120,
+  "ancho": 32.6,
+  "fondo": 32.6,
+  "tapa": 32.6
+ },
+ "textura_intacta": true,
+ "colores": [
+  {
+   "id": "dorado",
+   "nombre": "Transparente, tapa dorada",
+   "muestra": [
+    "#d9b800",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "azul",
+   "nombre": "Transparente, tapa azul",
+   "muestra": [
+    "#0a1fc4",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "negro",
+   "nombre": "Transparente, tapa negra",
+   "muestra": [
+    "#0d0b0f",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "morado",
+   "nombre": "Transparente, tapa morada",
+   "muestra": [
+    "#7a1fa8",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "fucsia",
+   "nombre": "Transparente, tapa fucsia",
+   "muestra": [
+    "#c41a90",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "plateado",
+   "nombre": "Transparente, tapa plateada",
+   "muestra": [
+    "#d3d2ce",
+    "#eef3f4",
+    "#d5e0e2"
+   ]
+  },
+  {
+   "id": "rosa-viejo",
+   "nombre": "Rosa viejo",
+   "muestra": [
+    "#efb693",
+    "#b17784",
+    "#b17784"
+   ]
+  },
+  {
+   "id": "azul-marino",
+   "nombre": "Azul marino",
+   "muestra": [
+    "#dfdfe2",
+    "#191b51",
+    "#191b51"
+   ]
+  },
+  {
+   "id": "negro-satinado",
+   "nombre": "Negro satinado",
+   "muestra": [
+    "#5f5258",
+    "#0d0e16",
+    "#0d0e16"
+   ]
+  },
+  {
+   "id": "celeste",
+   "nombre": "Celeste",
+   "muestra": [
+    "#efddb5",
+    "#07addf",
+    "#07addf"
+   ]
+  },
+  {
+   "id": "naranja",
+   "nombre": "Naranja",
+   "muestra": [
+    "#0d03b1",
+    "#df631f",
+    "#df631f"
+   ]
+  },
+  {
+   "id": "cafe",
+   "nombre": "Café",
+   "muestra": [
+    "#6c564d",
+    "#71382c",
+    "#71382c"
+   ]
+  },
+  {
+   "id": "turquesa",
+   "nombre": "Turquesa",
+   "muestra": [
+    "#aa4d03",
+    "#3fa8b8",
+    "#3fa8b8"
+   ]
+  },
+  {
+   "id": "rosado",
+   "nombre": "Rosado",
+   "muestra": [
+    "#ecedef",
+    "#cb858d",
+    "#cb858d"
+   ]
+  }
+ ]
+}

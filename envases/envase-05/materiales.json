@@ -1,0 +1,26 @@
+{
+ "nota": "Colores en luz lineal, medidos en 04-colores.webp comparando cada tapa con la plateada. tapa: [color, metal, rugosidad]. muestra: color para el boton de la web. cuerpo: solo en los pintados, medido en 05-pintados.jpg y 06-pintados.jpg; tapa el interior.",
+ "valvula": [[0.88, 0.90, 0.91], 0.25, 0.7],
+ "tubo": [[0.95, 0.96, 0.97], 0.12, 0.85],
+ "inicial": "azul",
+ "fotos_pintados": {
+  "foto_seis": {"foto": "05-pintados.jpg", "orden": ["rosa-viejo", "azul-marino", "negro-satinado", "celeste", "naranja", "cafe"], "paso": 1.09, "camara": [0, -0.5, 0.105], "mira": [0, 0, 0.057], "lente": 62, "px": [1600, 900], "recorte": [60, 800]},
+  "foto_dos": {"foto": "06-pintados.jpg", "orden": ["turquesa", "rosado"], "paso": 1.13, "camara": [0, -0.27, 0.092], "mira": [0, 0, 0.058], "lente": 39, "px": [1125, 2000], "recorte": [380, 1560]}
+ },
+ "variantes": {
+  "dorado": {"nombre": "Transparente, tapa dorada", "muestra": "#d9b800", "tapa": [[0.90, 0.66, 0.025], 1, 0.035]},
+  "azul": {"nombre": "Transparente, tapa azul", "muestra": "#0a1fc4", "tapa": [[0.008, 0.028, 0.66], 1, 0.035]},
+  "negro": {"nombre": "Transparente, tapa negra", "muestra": "#0d0b0f", "tapa": [[0.003, 0.002, 0.004], 0, 0.035]},
+  "morado": {"nombre": "Transparente, tapa morada", "muestra": "#7a1fa8", "tapa": [[0.28, 0.025, 0.48], 1, 0.035]},
+  "fucsia": {"nombre": "Transparente, tapa fucsia", "muestra": "#c41a90", "tapa": [[0.66, 0.02, 0.38], 1, 0.035]},
+  "plateado": {"nombre": "Transparente, tapa plateada", "muestra": "#d3d2ce", "tapa": [[0.82, 0.81, 0.79], 1, 0.035]},
+  "rosa-viejo": {"nombre": "Rosa viejo", "muestra": ["#efb693", "#b17784", "#b17784"], "cuerpo": [[0.44,0.185,0.232],0,0.1], "tapa": [[0.86,0.47,0.29],1,0.05]},
+  "azul-marino": {"nombre": "Azul marino", "muestra": ["#dfdfe2", "#191b51", "#191b51"], "cuerpo": [[0.01,0.011,0.082],0,0.36], "tapa": [[0.74,0.74,0.76],1,0.4]},
+  "negro-satinado": {"nombre": "Negro satinado", "muestra": ["#5f5258", "#0d0e16", "#0d0e16"], "cuerpo": [[0.004,0.0045,0.008],0,0.38], "tapa": [[0.115,0.085,0.098],1,0.045]},
+  "celeste": {"nombre": "Celeste", "muestra": ["#efddb5", "#07addf", "#07addf"], "cuerpo": [[0.002,0.42,0.74],0,0.08], "tapa": [[0.86,0.72,0.46],1,0.04]},
+  "naranja": {"nombre": "Naranja", "muestra": ["#0d03b1", "#df631f", "#df631f"], "cuerpo": [[0.74,0.125,0.014],0,0.08], "tapa": [[0.004,0.001,0.44],0,0.36]},
+  "cafe": {"nombre": "Café", "muestra": ["#6c564d", "#71382c", "#71382c"], "cuerpo": [[0.165,0.04,0.025],0,0.48], "tapa": [[0.15,0.092,0.075],1,0.045]},
+  "turquesa": {"nombre": "Turquesa", "muestra": ["#aa4d03", "#3fa8b8", "#3fa8b8"], "cuerpo": [[0.05,0.39,0.48],0,0.07], "tapa": [[0.4,0.075,0.001],0,0.36]},
+  "rosado": {"nombre": "Rosado", "muestra": ["#ecedef", "#cb858d", "#cb858d"], "cuerpo": [[0.6,0.235,0.265],0,0.07], "tapa": [[0.84,0.85,0.86],1,0.03]}
+ }
+}

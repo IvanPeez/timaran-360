@@ -14,6 +14,8 @@ const WEB = fileURLToPath(new URL('..', import.meta.url)), DATOS = join(WEB, 'sr
 const LADO = 1280;                       // px de la textura de cada vidrio: van varias en un archivo. Con 1024 las aristas ya se ablandan
 const ATLAS = 2048, PX = 10;             // imagen de los rotulos, a 10 px por mm
 const PANEL = { w: 100, h: 42, y: 6, z: 58, giro: -75 }; // mm. Casi acostado frente al envase, para no taparlo
+const GRANDE = { ...PANEL, h: 57, y: 5.5, z: 74, giro: -80 };  // con mas de 6 colores: dos filas de botones, un solo panel y el nombre de cada color aparte
+const muchos = (e) => { if (e.colores.length > 14) throw new Error(`${e.nombre}: el panel admite 14 colores`); return e.colores.length > 6; };
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((r) => r && existsSync(r));
 if (!chrome) throw new Error('No encontre Chrome ni Edge. Indica la ruta en la variable CHROME.');
@@ -160,13 +162,16 @@ const ALINICIO = '  token info:id = "SceneTransition"\n  token type = "enter"';
 
 /* ---------- rotulos: se dibujan con las letras y colores de la pagina ---------- */
 async function rotulos(e, trabajo) {
-  const cm = (mm) => `${String(mm / 10).replace('.', ',')} cm`;
+  const cm = (mm) => `${(mm / 10).toLocaleString('es', { maximumFractionDigits: 1 })} cm`; // igual que datos/formato.ts
   const caja = (x, y, w, h, c, s = '') => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${s}">${c}</div>`;
   const fuentes = [[300, 'light'], [400, 'regular'], [500, 'medium']].map(([p, n]) => `@font-face{font-family:C;font-weight:${p};src:url('${pathToFileURL(join(WEB, `public/fuentes/clash-grotesk-${n}.woff2`)).href}')}`).join('');
-  const paneles = e.colores.map((c, i) => caja((i % 2) * 1020, (i >> 1) * 420, 1000, 420, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><em>${c.nombre}</em>${e.colores.length > 1 ? '<u>Toca un color</u>' : ''}`, 'background:#fff')).join('');
+  const paneles = muchos(e) ? caja(0, 0, 1000, 570, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><u>Toca un color</u>`, 'background:#fff')
+    + e.colores.map((c, i) => caja(1020, i * 80, 580, 70, `<em style="right:4px;top:11px;font-size:38px">${c.nombre}</em>`, 'background:#fff')).join('')
+    : e.colores.map((c, i) => caja((i % 2) * 1020, (i >> 1) * 420, 1000, 420, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><em>${c.nombre}</em>${e.colores.length > 1 ? '<u>Toca un color</u>' : ''}`, 'background:#fff')).join('');
   const inter = [1, 0].map((si, i) => caja(i * 400, 1280, 400, 90, `<s>Medidas</s><i class="${si ? 'si' : ''}"></i>`, 'background:#fff')).join('');
   const medidas = ['alto', 'ancho', 'fondo'].map((m, i) => caja(i * 400, 1360, 260, 70, `<q>${m[0].toUpperCase() + m.slice(1)} <strong>${cm(e.medidas_mm[m])}</strong></q>`, 'background:#fff')).join('');
-  const muestras = e.colores.map(({ muestra: [a, b, c] }, i) => caja(i * 140, 1460, 120, 120, '', `background:linear-gradient(${a} 34%,${b} 34%,${c})`)).join('');
+  const claro = (h) => [1, 3, 5].every((k) => parseInt(h.slice(k, k + 2), 16) > 200), vidrio = (a, b, c) => muchos(e) && claro(b) && claro(c) ? [a, '#b4c5ca', '#8da3aa'] : [a, b, c]; // junto a los pintados, el transparente se perderia sobre el blanco
+  const muestras = e.colores.map(({ muestra }, i) => [...vidrio(...muestra), i]).map(([a, b, c, i]) => caja(i * 140, 1460, 120, 120, '', `background:linear-gradient(${a} 34%,${b} 34%,${c})`)).join('');
   const html = join(trabajo, 'rotulos.html'), png = join(trabajo, 'rotulos.png');
   writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>${fuentes}body{margin:0;background:#fff;font:400 38px C;color:#1b1b1f}div{position:absolute;overflow:hidden}
 b{position:absolute;left:50px;top:34px;font-weight:300;font-size:66px;letter-spacing:-.02em}small{font-size:42px;font-weight:400;letter-spacing:0;color:#55555c}em{position:absolute;right:50px;top:52px;font-style:normal;font-weight:500;font-size:42px;color:#4429ad}
@@ -180,8 +185,9 @@ q{quotes:none;display:grid;grid-auto-flow:column;gap:10px;place-content:center;h
 function escena(e, porColor, inicial) {
   const ids = e.colores.map((c) => c.id), clave = (c) => 'color_' + c.replace(/\W/g, '_'), grupo = (c) => `${S0}/${clave(c)}`;
   const varios = ids.length > 1;           // con un solo color no hay botones que tocar
-  const { alto, ancho, fondo } = e.medidas_mm, bx = (i) => (i - (ids.length - 1) / 2) * 15, by = 0, x = ancho / 2, z = fondo / 2;
-  const enPanel = (c) => ` def Xform "Lamina" {\n  double3 xformOp:translate = ${v3([0, PANEL.y, PANEL.z])}\n  float xformOp:rotateX = ${PANEL.giro}\n  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]\n${c} }\n`;
+  const { alto, ancho, fondo } = e.medidas_mm, doble = muchos(e), PANEL_ = doble ? GRANDE : PANEL, fila = doble ? Math.ceil(ids.length / 2) : ids.length;
+  const bx = (i) => (i % fila - ((doble && i >= fila ? ids.length - fila : fila) - 1) / 2) * (doble ? 13.5 : 15), by = (i) => doble ? (i < fila ? 7.5 : -7.5) : 0, x = ancho / 2, z = fondo / 2;
+  const enPanel = (c) => ` def Xform "Lamina" {\n  double3 xformOp:translate = ${v3([0, PANEL_.y, PANEL_.z])}\n  float xformOp:rotateX = ${PANEL_.giro}\n  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]\n${c} }\n`;
   // Los colores con vidrio comparten la malla del primero y solo cambian sus materiales. Los que traen varias texturas van completos.
   const comun = ids.find((c) => porColor[c].textura), M = porColor[comun]?.mat;
   const cambiar = (c) => c === comun || !porColor[c].textura ? '' : `  over "_materials" {\n${['tapa', 'valvula', 'tubo', 'vidrio'].map((q) => {
@@ -191,9 +197,9 @@ function escena(e, porColor, inicial) {
   const colores = ids.map((c, i) => `def Xform "${clave(c)}" {
  def Xform "Envase" (\n  prepend references = @./${porColor[c].textura ? comun : c}.usdc@</root>\n ) {
 ${cambiar(c)} }
-${enPanel(placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420]) + (varios ? aro('aro', bx(i), by, .5, 6.7, 7.5, 'acento') : ''))}}\n`).join('');
-  const botones = (varios ? ids : []).map((c, i) => `def Xform "boton_${clave(c)}" {\n  double3 xformOp:translate = ${v3([bx(i), by, .3])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${gota('gota', 5.6, 2.2, 'muestras', [i * 140, 1460, 120])}}\n`).join('')
-    + [['si', 0], ['no', 400]].map(([n, u]) => `def Xform "medidas_${n}" {\n${placa('interruptor', 28, -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('');
+${enPanel((doble ? placa('nombre', 16.6, 20.8, .3, 58, 7, 1, 'rotulos', [1020, i * 80, 580, 70]) : placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420])) + (varios ? aro('aro', bx(i), by(i), .5, 6.7, 7.5, 'acento') : ''))}}\n`).join('');
+  const botones = (doble ? placa('fondo', 0, 0, 0, GRANDE.w, GRANDE.h, 6, 'rotulos', [0, 0, 1000, 570]) : '') + (varios ? ids : []).map((c, i) => `def Xform "boton_${clave(c)}" {\n  double3 xformOp:translate = ${v3([bx(i), by(i), .3])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${gota('gota', 5.6, 2.2, 'muestras', [i * 140, 1460, 120])}}\n`).join('')
+    + [['si', 0], ['no', 400]].map(([n, u]) => `def Xform "medidas_${n}" {\n${placa('interruptor', 28, doble ? -21.5 : -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('');
   const aire = 8, t = 2.5, lx = -x - aire, az = z + aire, fx = x + aire;
   const lineas = [
     ['alto', [lx, 0, z], [lx, alto, z], 0], ['ancho', [-x, .4, az], [x, .4, az], 2], ['fondo', [fx, .4, -z], [fx, .4, z], 0],
@@ -285,7 +291,7 @@ try {
         porColor[c] = {}; modelos.push([`${c}.usdc`, usdc, false]);
         for (const [n, png] of varias) {
           const previa = texturas.find(([q]) => q === n);
-          if (!previa) texturas.push([n, (await sharp(png).metadata()).width > LADO ? await aligerar(png) : png, crc(png)]);
+          if (!previa) texturas.push([n, !e.textura_intacta && (await sharp(png).metadata()).width > LADO ? await aligerar(png) : png, crc(png)]);
           else if (previa[2] !== crc(png)) throw new Error(`Dos colores de ${id} usan texturas distintas con el mismo nombre: ${n}`);
         }
         continue;

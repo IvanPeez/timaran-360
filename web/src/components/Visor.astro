@@ -88,7 +88,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
 
   <section class="vidrio tarjeta" aria-label="Envase" data-flota="tarjeta">
     <i class="tinte" aria-hidden="true"></i>
-    <div class="titulo">
+    <div class:list={['titulo', { largo: colores.some((c) => c.nombre.length > 20) }]}>
       <h1>{nombre}{ml && <small> {ml} ml</small>}</h1>
       <p id="color-actual" aria-live="polite">{primero.nombre}</p>
     </div>
@@ -350,6 +350,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
   .boton:active, .barra button:active, .cotizar:active { transform: scale(.97); }
 
   @media (max-width: 599px) { .interruptor > span, .abrir > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .abrir { padding-inline: var(--s3); } }
+  @media (max-width: 389px) { .largo p { font-size: var(--fs-small); text-wrap: balance; } } /* "Transparente, tapa dorada" cabe en una linea */
   @media (max-width: 359px) { .logo img { width: 100px; height: auto; } .acento { font-size: var(--fs-small); gap: 6px; } .cotizar { padding-inline: var(--s1); } .tarjeta { gap: var(--s2); } .referencia span { display: none; } }
 
   /* Celular acostado: la tarjeta y la barra pasan al lado. */
