@@ -5,11 +5,12 @@ import { z } from 'astro/zod';
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 // Un archivo por envase. Medidas y colores los escribe scripts/42_preparar_web.py;
-// nombre, orden y muestra se editan a mano.
+// nombre, enlace, orden y muestra se editan a mano.
 const envases = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/envases' }),
   schema: z.object({
     nombre: z.string(),
+    enlace: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).describe('referencia en la direccion y en el QR (nombre-capacidad). No cambiarla despues de imprimir'),
     orden: z.number(),
     capacidad_ml: z.number().optional(),
     medidas_mm: z.object({

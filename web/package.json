@@ -10,6 +10,7 @@
     "panel-ar": "node herramientas/panel-ar.mjs",
     "qr": "node herramientas/qr.mjs",
     "paginas": "node herramientas/paginas.mjs",
+    "definitiva": "node herramientas/definitiva.mjs",
     "miniaturas": "node herramientas/miniaturas.mjs",
     "ligeros": "node herramientas/ligeros.mjs",
     "puntos": "node herramientas/puntos.mjs",

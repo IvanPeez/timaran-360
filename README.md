@@ -10,7 +10,7 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Aplicación web: brief aprobado. Fase W1 (base Astro en `web/`) aprobada. Fase W2 (interfaz de vidrio líquido, modos claro y oscuro, paneles que siguen al ratón) aprobada. Fase W3 (movimiento) aprobada. Fase W4 (envases, escena tipo cuarto y ajustes de estilo) aprobada. Fase W5 (modo cámara) con prototipo hecho: **falta probarlo en celulares reales y decidir si se queda**. Después sigue W6, la revisión.
 - Probar en el celular: `npm run celular` (compila y sirve esa versión; hay que repetirlo tras cada cambio) y abrir `https://<IP del equipo>:4322` desde la misma wifi. Hay que aceptar la advertencia del certificado. Mientras corre, cualquiera en esa red puede ver la página.
 - Modo cámara (retirado de la vista, se abre con `?camara=1`): el navegador solo abre la cámara en `localhost` o con HTTPS. En computador el botón aparece únicamente con `npm run dev`. Para quitarlo: `web/src/scripts/camara.ts`, el botón, el video y los estilos marcados "Modo camara" en `Visor.astro`.
-- El primer envase es Vale, de 100 ml. Su identificador sigue siendo `envase-01` y forma parte del enlace del QR: hay que fijarlo antes de imprimir.
+- El primer envase es Vale, de 100 ml. Sus archivos usan el identificador `envase-01`; en la dirección y en el QR aparece como `vale-100`.
 - Sin probar en AR: los colores nuevos en iPhone y todo en Android.
 - Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026. Capacidad confirmada por el usuario: 110 ml. La portada abre con Vale (el de menor `orden`).
 - Tercer envase: Corrugado, de 60 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-03` y su estado está en `envases/envase-03/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
@@ -55,6 +55,10 @@ https://ivanpeez.github.io/timaran-360/ (GitHub Pages, rama `gh-pages`).
 
 Para actualizarla, desde `web/`: `npm run paginas -- --publicar`. Sube solo la versión compilada; el código se guarda aparte, con un commit en `main`. No es la dirección definitiva: no imprimir el QR con ella.
 
+## Dirección definitiva
+
+`www.timaran.co/360/` (sin publicar todavía). `npm run definitiva` (en `web/`) la compila en `web/dist-definitiva/`, que se sube como proyecto aparte de Vercel. La web de timaran.co necesita una sola regla en su `vercel.json`: pasar `/360/` a ese proyecto, antes de la regla general.
+
 ## AR de iPhone con panel
 
 `npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: los seis colores, un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi espacio". Hay que repetirlo si cambian los modelos, los colores o las medidas.
@@ -69,6 +73,8 @@ Mientras llega el modelo, una esfera de puntos toma la forma del envase. Los pun
 
 ## QR del catálogo
 
-- `npm run qr` (en `web/`): un QR por color hacia la página de prueba y `hoja-de-prueba.pdf`, en `export/qr/`.
-- `npm run qr -- https://direccion-definitiva/`: los de imprenta. No imprimir antes de tener la dirección definitiva.
+- `npm run qr` (en `web/`): un QR por referencia hacia la página de prueba y `hoja-de-prueba.pdf`, en `export/qr/`.
+- `npm run qr -- https://www.timaran.co/360/`: los de imprenta. No imprimir hasta que esa dirección funcione y se hayan probado.
+- La referencia de cada envase es el campo `enlace` de su archivo en `web/src/content/envases/` (`vale-100`: nombre y capacidad). No se cambia después de imprimir.
+- Nada enlaza a la app y los buscadores no la muestran. En la dirección definitiva, entrar sin referencia lleva a timaran.co (`web/herramientas/definitiva.mjs`).
 - En el catálogo PDF, enlazar la foto del envase a la misma dirección del QR: en el celular se toca, no se escanea.

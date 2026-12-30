@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Visor from '../../components/Visor.astro';
 export async function getStaticPaths() {
-  return (await getCollection('envases')).map((envase) => ({ params: { id: envase.id }, props: { envase } }));
+  return (await getCollection('envases')).map((envase) => ({ params: { id: envase.data.enlace }, props: { envase } }));
 }
 const { envase } = Astro.props;
 ---

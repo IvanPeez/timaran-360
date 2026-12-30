@@ -15,6 +15,7 @@ __pycache__/
 node_modules/
 dist/
 dist-paginas/
+dist-definitiva/
 # Modelos ligeros y AR de iPhone con panel: se crean con npm run derivados
 web/public/modelos/*/panel/
 web/public/modelos/*/ligero/

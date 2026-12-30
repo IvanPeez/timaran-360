@@ -287,7 +287,7 @@ export function iniciarVisor(app: HTMLElement, cargador: Cargador) {
     app.style.setProperty('--luz', c.luz); // cada color recibe el haz desde otro punto de la pared
     // Los demas envases se ofrecen en este mismo color, si lo tienen.
     for (const f of fichas) if (f.dataset.colores!.split(' ').includes(c.id)) {
-      f.href = enlaceEnvase(f.dataset.envase!, c.id);
+      f.href = enlaceEnvase(f.dataset.enlace!, c.id);
       f.querySelector('img')!.src = `${RAIZ}modelos/${f.dataset.envase}/${c.id}.webp`;
     }
     for (const r of radios) r.checked = r.value === c.id;

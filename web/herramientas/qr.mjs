@@ -1,4 +1,4 @@
-/** npm run qr: un QR por envase y color hacia /ar/<envase>/, y una hoja PDF para probarlos (se escanean o se tocan).
+/** npm run qr: un QR por referencia hacia /ar/<enlace>/ (el color se elige dentro), y una hoja PDF para probarlos (se escanean o se tocan).
  *  npm run qr -- https://direccion-definitiva/: los de imprenta. Sin direccion usa la pagina de prueba de GitHub.
  *  Salida en export/qr/<sitio>/: SVG para imprenta y PNG. El codificador es el que ya trae npm. */
 import { execFileSync, execSync } from 'node:child_process';
@@ -35,14 +35,12 @@ function dibujar(texto) {
 const fichas = [], carpeta = join(web, 'src/content/envases');
 for (const f of readdirSync(carpeta).filter((x) => x.endsWith('.json'))) {
   const id = f.slice(0, -5), e = JSON.parse(readFileSync(join(carpeta, f), 'utf8'));
-  for (const c of e.colores) {
-    const url = new URL(`ar/${id}/?color=${c.id}`, base).href, svg = dibujar(url);
-    writeFileSync(join(salida, `${id}_${c.id}.svg`), svg);
-    await sharp(Buffer.from(svg), { density: 1200 }).resize(1200, 1200, { kernel: 'nearest' }).png().toFile(join(salida, `${id}_${c.id}.png`));
-    const foto = pathToFileURL(join(web, 'public/modelos', id, `${c.id}.webp`)).href;
-    fichas.push(`<a href="${url}"><img src="${foto}" alt=""><div><b>${e.nombre}</b><span>${c.nombre}</span>${svg}</div></a>`);
-    console.log('OK', url);
-  }
+  const url = new URL(`ar/${e.enlace}/`, base).href, svg = dibujar(url);
+  writeFileSync(join(salida, `${e.enlace}.svg`), svg);
+  await sharp(Buffer.from(svg), { density: 1200 }).resize(1200, 1200, { kernel: 'nearest' }).png().toFile(join(salida, `${e.enlace}.png`));
+  const foto = pathToFileURL(join(web, 'public/modelos', id, `${e.colores[0].id}.webp`)).href;
+  fichas.push(`<a href="${url}"><img src="${foto}" alt=""><div><b>${e.nombre}</b><span>${e.capacidad_ml ? `${e.capacidad_ml} ml` : ''}</span>${svg}</div></a>`);
+  console.log('OK', url);
 }
 
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);

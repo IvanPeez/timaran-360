@@ -24,7 +24,7 @@ const { titulo, descripcion } = Astro.props;
         }, { once: true })) : Promise.resolve();
       })();
     </script>
-    {RAIZ !== '/' && <meta name="robots" content="noindex" />}
+    <meta name="robots" content="noindex" /> {/* se llega con el QR, no desde un buscador */}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     <link rel="expect" href="#listo" blocking="render" />

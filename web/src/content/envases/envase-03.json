@@ -1,5 +1,6 @@
 {
  "nombre": "Corrugado",
+ "enlace": "corrugado-60",
  "orden": 3,
  "capacidad_ml": 60,
  "medidas_mm": {

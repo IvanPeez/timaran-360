@@ -1,0 +1,17 @@
+---
+/** Direccion mal escrita o referencia que ya no esta. */
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Envase no encontrado | Timarán 360°" descripcion="Esta dirección no lleva a ningún envase.">
+  <main id="listo">
+    <h1>No encontramos este envase</h1>
+    <p>Escanea de nuevo el código del catálogo o visita nuestra página.</p>
+    <a href="https://www.timaran.co/">Ir a timaran.co</a>
+  </main>
+</Base>
+<style>
+  main { min-height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--s3); padding: var(--s5); text-align: center; }
+  h1 { font-weight: 300; font-size: var(--fs-title); }
+  p { color: var(--color-fg-2); max-width: 32ch; }
+  a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--color-accent-text); font-weight: 500; }
+</style>

@@ -15,7 +15,7 @@ El modelo 3D tiene su propio brief en `BRIEF.md`. Esta aplicación corresponde a
 - AR que abre a tamaño real: GLB en Android, USDZ en iPhone. El cliente puede cambiar el tamaño y ve el porcentaje (decisión del 28-12-2026).
 - Selector de envases, preparado para sumar modelos.
 - Cotizar por WhatsApp, enlaces a Instagram, al catálogo y a timaran.co.
-- Enlace propio por envase y color, para que cada QR abra justo el que corresponde.
+- Un QR por referencia (`/ar/vale-100/`); el color se elige dentro. Los enlaces con `?color=` siguen sirviendo.
 
 **Más adelante** (la estructura de datos ya les deja sitio; no se muestran hasta que existan)
 - Intercambio de tapas y válvulas.
@@ -36,7 +36,7 @@ El modelo 3D tiene su propio brief en `BRIEF.md`. Esta aplicación corresponde a
 
 Lenis no se incluye: la pantalla principal es una app sin scroll largo, y el gesto de arrastrar ya gira el envase.
 
-**Dirección:** `[supuesto]` subdominio `360.timaran.co`, sin tocar la web actual. Alojamiento por decidir; nada se publica sin aprobación.
+**Dirección:** `www.timaran.co/360/`, como proyecto aparte en el equipo de Vercel de timaran.co. La web actual solo suma una regla que le pasa esa ruta; no hace falta Squarespace. Un subdominio propio queda para más adelante. Se llega solo por QR o enlace; nada se publica sin aprobación.
 
 ## 4. Lineamientos visuales
 **Idea central:** el envase es lo único sólido de la pantalla. Todo lo demás son paneles de vidrio que flotan a su alrededor, a distintas profundidades, como en unas gafas de realidad aumentada.
@@ -90,9 +90,9 @@ Lenis no se incluye: la pantalla principal es una app sin scroll largo, y el ges
 ## 6. Estructura
 | Ruta | Contenido |
 |---|---|
-| `/` | Abre con Vale (el envase de menor `orden`), decidido el 29-12-2026 |
-| `/ar/[id]/?color=humo` | Entrada desde el catálogo (QR o enlace): el envase y un solo botón que abre el AR; al cerrarlo queda el visor |
-| `/envase/[id]/?color=humo` | Visor de un envase |
+| `/` | En la dirección definitiva lleva a timaran.co; en la página de prueba abre con Vale |
+| `/ar/[referencia]/` | Entrada desde el catálogo (QR o enlace): el envase y un solo botón que abre el AR; al cerrarlo queda el visor |
+| `/envase/[referencia]/?color=humo` | Visor de un envase |
 
 **Escritorio**
 - Arriba: logo y botón de modo claro u oscuro. En celular se suma el botón del modo cámara.
@@ -157,8 +157,8 @@ La página aprobada en v05 se conserva en `export/aprobado_v05/`.
 
 ## 10. Por confirmar
 - [x] El primer envase se llama Vale y es de 100 ml (dato de Timarán, 28-12-2026). El modelo calcula 88 ml porque su pared interior de 4 mm es estimada; por fuera las medidas son las reales.
-- [ ] Identificador definitivo del enlace antes de imprimir el QR: hoy es `envase-01`.
+- [x] Enlace del QR: nombre y capacidad, como `vale-100`.
 - [ ] Qué envases siguen. Por cada uno: fotos de frente, lado, atrás y arriba, más medidas.
 - [x] Destino del QR: catálogo impreso o en pantalla, antes de comprar. En el PDF, el envase también es un enlace que se toca.
-- [ ] Dónde se administra el dominio timaran.co.
+- [x] El dominio timaran.co se administra en Squarespace y la web está en Vercel.
 - [ ] Un Android para probar.

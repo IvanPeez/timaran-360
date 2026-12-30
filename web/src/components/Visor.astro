@@ -110,7 +110,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
       <div role="tabpanel" id="panel-envases" aria-labelledby="tab-envases">
  <ul class="carrusel" data-carrusel>
           {envases.map((e, i) => (
-            <li style={estilo(i, actual, piezas)}><a class="ficha" href={enlaceEnvase(e.id)} data-envase={e.id} data-colores={e.data.colores.map((c) => c.id).join(' ')} aria-current={e.id === envase.id ? 'page' : undefined}>
+            <li style={estilo(i, actual, piezas)}><a class="ficha" href={enlaceEnvase(e.data.enlace)} data-envase={e.id} data-enlace={e.data.enlace} data-colores={e.data.colores.map((c) => c.id).join(' ')} aria-current={e.id === envase.id ? 'page' : undefined}>
               <i class="loseta"><img src={`${RAIZ}modelos/${e.id}/${e.data.colores[0].id}.webp`} alt="" width="800" height="800" draggable="false" /></i>
               <span>{e.data.nombre}</span>{e.data.capacidad_ml && <small>{e.data.capacidad_ml} ml</small>}<em aria-hidden="true">Ver envase</em>
             </a></li>
@@ -125,7 +125,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
       <button id="verar" class="boton acento" type="button" hidden><Icono nombre="ar" /><span>Ver en mi espacio</span></button>
       <a class="cotizar" id="cotizar" href={enlaceCotizar(nombre, primero.nombre, ml)} target="_blank" rel="noopener"><Icono nombre="cotizar" />Cotizar</a>
     </div>
-    {entrada && <a class="ver3d" id="ver3d" href={enlaceEnvase(envase.id)}>Ver en 3D</a>}
+    {entrada && <a class="ver3d" id="ver3d" href={enlaceEnvase(envase.data.enlace)}>Ver en 3D</a>}
     <p class="aviso" id="aviso" hidden>Para verlo a tamaño real, mueve el celular despacio sobre la mesa antes de colocarlo.</p>
     <p class="aviso sin-escala" id="guia-fijar" role="status">Apunta a tu mesa y toca Fijar aquí. Para verlo a tamaño real, usa Ver en mi espacio.</p>
     <p class="guia-ar" id="guia-ar" role="status"></p>

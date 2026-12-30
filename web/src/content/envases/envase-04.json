@@ -1,5 +1,6 @@
 {
  "nombre": "Cintura",
+ "enlace": "cintura-30",
  "orden": 4,
  "capacidad_ml": 30,
  "medidas_mm": {
