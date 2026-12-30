@@ -5,6 +5,7 @@ import { camaraDe } from '../datos/encuadrar';
 import { enlaceCotizar } from '../datos/contacto';
 import { cm } from '../datos/formato';
 import { RAIZ, enlaceEnvase } from '../datos/ruta';
+import type { Cargador } from './cargador';
 import { mostrarEscala } from './escala';
 import { focal } from './fijar';
 
@@ -155,7 +156,7 @@ function crearHerramientas(app: HTMLElement) {
     }
   };
   tabs.forEach((t, i) => {
-    t.addEventListener('click', () => abrir(t));
+    t.addEventListener('click', () => { abrir(t); app.dispatchEvent(new Event('herramienta')); });
     t.addEventListener('keydown', (e) => {
       const paso = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (paso === undefined) return;
@@ -236,11 +237,11 @@ function traducir(visor: ModelViewerElement) {
   const textos: Record<string, string> = { 'interaction-prompt': 'Usa las flechas para girarlo y las teclas de página para acercarlo.' };
   for (const [a, altura] of Object.entries(alturas)) for (const [l, lado] of Object.entries(lados)) textos[a + l] = `Vista: ${lado}${altura}`;
   visor.a11y = JSON.stringify(textos);
-  const fijos: Record<string, string> = { 'Loading 3D model': 'Cargando el envase', 'Live announcements': 'Avisos del visor', 'View in your space': 'Ver en mi mesa', 'Exit AR': 'Salir de la realidad aumentada' };
+  const fijos: Record<string, string> = { 'Loading 3D model': 'Cargando el envase', 'Live announcements': 'Avisos del visor', 'View in your space': 'Ver en mi espacio', 'Exit AR': 'Salir de la realidad aumentada' };
   for (const [ingles, texto] of Object.entries(fijos)) visor.shadowRoot?.querySelector(`[aria-label="${ingles}"]`)?.setAttribute('aria-label', texto);
 }
 
-export function iniciarVisor(app: HTMLElement) {
+export function iniciarVisor(app: HTMLElement, cargador: Cargador) {
   const datos: Datos = JSON.parse(app.dataset.visor!);
   const $ = <T extends HTMLElement>(id: string) => app.querySelector<T>(`#${id}`)!;
   const visor = $<ModelViewerElement>('visor'), fallo = $('fallo');
@@ -290,6 +291,7 @@ export function iniciarVisor(app: HTMLElement) {
       f.querySelector('img')!.src = `${RAIZ}modelos/${f.dataset.envase}/${c.id}.webp`;
     }
     for (const r of radios) r.checked = r.value === c.id;
+    app.dispatchEvent(new Event('color'));
     $<HTMLAnchorElement>('cotizar').href = enlaceCotizar(datos.nombre, c.nombre, datos.ml);
     const url = new URL(location.href); url.searchParams.set('color', c.id);
     history.replaceState(null, '', url);
@@ -306,6 +308,7 @@ export function iniciarVisor(app: HTMLElement) {
     if (!entro) {
       entro = true;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await cargador.completar();
       $('portada').hidden = true; // el 3D ya esta dibujado en el mismo sitio
       await entrar(visor);
       escalaLista();

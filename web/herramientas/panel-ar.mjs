@@ -169,9 +169,9 @@ async function rotulos(e, trabajo) {
   const muestras = e.colores.map(({ muestra: [a, b, c] }, i) => caja(i * 140, 1460, 120, 120, '', `background:linear-gradient(${a} 34%,${b} 34%,${c})`)).join('');
   const html = join(trabajo, 'rotulos.html'), png = join(trabajo, 'rotulos.png');
   writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>${fuentes}body{margin:0;background:#fff;font:400 38px C;color:#1b1b1f}div{position:absolute;overflow:hidden}
-b{position:absolute;left:50px;top:34px;font-weight:300;font-size:66px;letter-spacing:-.02em}small{font-size:42px;font-weight:400;letter-spacing:0;color:#55555c}em{position:absolute;right:50px;top:52px;font-style:normal;font-weight:500;font-size:42px;color:#6f5517}
+b{position:absolute;left:50px;top:34px;font-weight:300;font-size:66px;letter-spacing:-.02em}small{font-size:42px;font-weight:400;letter-spacing:0;color:#55555c}em{position:absolute;right:50px;top:52px;font-style:normal;font-weight:500;font-size:42px;color:#4429ad}
 u{position:absolute;left:52px;bottom:44px;text-decoration:none;color:#55555c}s{position:absolute;left:20px;top:20px;text-decoration:none;font-weight:500;font-size:42px}
-i{position:absolute;right:20px;top:12px;width:112px;height:66px;border-radius:33px;background:#a9a9b0}i::after{content:'';position:absolute;left:7px;top:7px;width:52px;height:52px;border-radius:50%;background:#fff}i.si{background:#c9a961}i.si::after{left:53px}
+i{position:absolute;right:20px;top:12px;width:112px;height:66px;border-radius:33px;background:#a9a9b0}i::after{content:'';position:absolute;left:7px;top:7px;width:52px;height:52px;border-radius:50%;background:#fff}i.si{background:#7959f8}i.si::after{left:53px}
 q{quotes:none;display:grid;grid-auto-flow:column;gap:10px;place-content:center;height:100%;font-size:38px;color:#55555c}strong{font-weight:500;color:#1b1b1f}</style>${paneles}${inter}${medidas}${muestras}`);
   execFileSync(chrome, ['--headless=new', '--hide-scrollbars', '--allow-file-access-from-files', '--force-device-scale-factor=1', `--user-data-dir=${join(trabajo, 'perfil')}`, `--window-size=${ATLAS},${ATLAS}`, '--virtual-time-budget=2000', `--screenshot=${png}`, pathToFileURL(html).href], { stdio: 'ignore', timeout: 40000 });
   return sharp(png).removeAlpha().png({ compressionLevel: 9 }).toBuffer();
@@ -191,7 +191,7 @@ function escena(e, porColor, inicial) {
   const colores = ids.map((c, i) => `def Xform "${clave(c)}" {
  def Xform "Envase" (\n  prepend references = @./${porColor[c].textura ? comun : c}.usdc@</root>\n ) {
 ${cambiar(c)} }
-${enPanel(placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420]) + (varios ? aro('aro', bx(i), by, .5, 6.7, 7.5, 'dorado') : ''))}}\n`).join('');
+${enPanel(placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420]) + (varios ? aro('aro', bx(i), by, .5, 6.7, 7.5, 'acento') : ''))}}\n`).join('');
   const botones = (varios ? ids : []).map((c, i) => `def Xform "boton_${clave(c)}" {\n  double3 xformOp:translate = ${v3([bx(i), by, .3])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${gota('gota', 5.6, 2.2, 'muestras', [i * 140, 1460, 120])}}\n`).join('')
     + [['si', 0], ['no', 400]].map(([n, u]) => `def Xform "medidas_${n}" {\n${placa('interruptor', 28, -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('');
   const aire = 8, t = 2.5, lx = -x - aire, az = z + aire, fx = x + aire;
@@ -267,7 +267,7 @@ ${conductas}}
 }
 }
 def Scope "Materials" {
-${conTextura('rotulos', 'emissiveColor', '  color3f inputs:diffuseColor = (0, 0, 0)\n  float inputs:roughness = 1')}${conTextura('muestras', 'diffuseColor', '  float inputs:roughness = 0.25')}${liso('dorado', [.58, .4, .12], 0, .5)}${liso('tinta', [.01, .01, .012], 0, .8)}}
+${conTextura('rotulos', 'emissiveColor', '  color3f inputs:diffuseColor = (0, 0, 0)\n  float inputs:roughness = 1')}${conTextura('muestras', 'diffuseColor', '  float inputs:roughness = 0.25')}${liso('acento', [.19, .1, .94], 0, .5)}${liso('tinta', [.01, .01, .012], 0, .8)}}
 }
 `;
 }

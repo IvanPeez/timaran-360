@@ -1,6 +1,6 @@
 /** "Fijar aqui" en el modo camara: el envase se queda en su punto al girar el celular.
  *  El giroscopio dice cuanto giro; la textura de la mesa (rastro.ts) corrige el pulso de la mano y los pasos cortos.
- *  Siempre se ve la misma cara: para caminar alrededor hace falta el AR del sistema ("Ver en mi mesa"). */
+ *  Siempre se ve la misma cara: para caminar alrededor hace falta el AR del sistema ("Ver en mi espacio"). */
 import { crearRastro, type Punto } from './rastro';
 
 type V3 = [number, number, number];

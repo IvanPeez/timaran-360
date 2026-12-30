@@ -57,7 +57,11 @@ Para actualizarla, desde `web/`: `npm run paginas -- --publicar`. Sube solo la v
 
 ## AR de iPhone con panel
 
-`npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: los seis colores, un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi mesa". Hay que repetirlo si cambian los modelos, los colores o las medidas.
+`npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: los seis colores, un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi espacio". Hay que repetirlo si cambian los modelos, los colores o las medidas.
+
+## Cargador
+
+Mientras llega el modelo, una esfera de puntos toma la forma del envase. Los puntos salen del `.glb` con `npm run puntos` (en `web/`) y se guardan en `web/src/datos/puntos.json`. Hay que repetirlo al agregar un envase o cambiar su forma.
 
 ## Archivos derivados
 

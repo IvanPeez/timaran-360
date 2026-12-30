@@ -33,7 +33,7 @@ const registro = `<script>(() => {
       if (Date.now() - anotado > 3000) { anotado = Date.now(); enviar('distancia', { cm: Math.round(d.metros * 100), adivina: d.adivina }); }
     });
     let escala = 0; v.addEventListener('ar-escala', (e) => { clearTimeout(escala); escala = setTimeout(() => enviar('tamano', { porcentaje: e.detail }), 500); });
-    document.querySelector('#verar').addEventListener('click', () => enviar('toca Ver en mi mesa', { puede: v.canActivateAR }));
+    document.querySelector('#verar').addEventListener('click', () => enviar('toca Ver en mi espacio', { puede: v.canActivateAR }));
     document.querySelector('#usar-camara').addEventListener('click', () => enviar('toca Camara'));
     enviar('abre', { seguro: isSecureContext, camara: !!original, permiso: await permiso(), boton: !document.querySelector('#usar-camara').hidden, webxr: await (navigator.xr?.isSessionSupported('immersive-ar').catch(() => 'error') ?? 'no existe') });
   });

@@ -1,6 +1,6 @@
 /** Refraccion del borde, como una lente. Solo Chromium de escritorio admite filtros SVG
  *  dentro de backdrop-filter; en los demas queda el vidrio de CSS, que ya es legible. */
-const BANDA = 26, FUERZA = 56; // px de borde que desvia la luz, y cuanto la desvia
+const BANDA = 30, FUERZA = 84; // px de borde que desvia la luz, y cuanto la desvia
 
 function mapa(w: number, h: number, r: number) {
   const lienzo = document.createElement('canvas'); lienzo.width = w; lienzo.height = h;
@@ -43,7 +43,7 @@ export function iniciarVidrio(app: HTMLElement) {
       hueco.innerHTML = `<svg width="0" height="0"><filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
         <feImage href="${mapa(w, h, radio)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="mapa"/>
         <feDisplacementMap in="SourceGraphic" in2="mapa" scale="${FUERZA}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
-      el.style.backdropFilter = `blur(6px) url(#${id}) blur(3px) saturate(1.7)`;
+      el.style.backdropFilter = `blur(4px) url(#${id}) blur(2px) saturate(1.8)`;
     }).observe(el);
   });
 }

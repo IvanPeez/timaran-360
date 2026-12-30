@@ -12,6 +12,7 @@
     "paginas": "node herramientas/paginas.mjs",
     "miniaturas": "node herramientas/miniaturas.mjs",
     "ligeros": "node herramientas/ligeros.mjs",
+    "puntos": "node herramientas/puntos.mjs",
     "derivados": "npm run ligeros && npm run panel-ar"
   },
   "dependencies": {

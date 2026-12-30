@@ -1,4 +1,4 @@
-/** Entrada desde el catalogo (/ar/<envase>/): solo el envase y "Ver en mi mesa".
+/** Entrada desde el catalogo (/ar/<envase>/): solo el envase y "Ver en mi espacio".
  *  Ningun telefono deja abrir la camara sin un toque, asi que ese toque es lo unico que se pide.
  *  Mientras el AR se abre la pagina no cambia nada, ni su direccion: en iPhone eso puede cancelarlo.
  *  El visor completo llega cuando la persona vuelve del AR (evento ar-fin, de ar.ts). */

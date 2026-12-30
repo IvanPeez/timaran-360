@@ -9,6 +9,9 @@ import { RAIZ, enlaceEnvase } from '../datos/ruta';
 import base from '../datos/camara.json';
 import { camaraDe } from '../datos/encuadrar';
 import encuadre from '../datos/encuadre.json';
+import { estilo } from '../datos/carrusel';
+import '../styles/carrusel.css';
+import puntos from '../datos/puntos.json';
 interface Props { envase: CollectionEntry<'envases'>; entrada?: boolean } // entrada: llega desde el catalogo (scripts/entrada.ts)
 const { envase, entrada } = Astro.props;
 const { nombre, capacidad_ml: ml, medidas_mm: m } = envase.data;
@@ -18,12 +21,17 @@ const colores = envase.data.colores.map((c, i) => ({ ...c, luz: LUZ[i % LUZ.leng
 const modelos = `${RAIZ}modelos/${envase.id}/`;
 const primero = colores[0];
 const envases = (await getCollection('envases')).sort((a, b) => a.data.orden - b.data.orden);
+const actual = envases.findIndex((e) => e.id === envase.id), piezas = envases.length + 1; // y el catalogo al final
 const variosColores = colores.length > 1; // con un solo color no hay nada que elegir: abre en Medidas
 const herramientas = ([
   { id: 'colores', nombre: 'Colores' },
   { id: 'medidas', nombre: 'Medidas' },
   { id: 'envases', nombre: 'Envases' },
 ] as const).filter((h) => variosColores || h.id !== 'colores');
+// Lo que necesita el cargador para dibujar el envase antes de que llegue el modelo.
+const numeros = (t: string) => t.split(' ').map(parseFloat), [theta, phi, radio] = numeros(camara.entrada), grados = Math.PI / 180;
+const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.alto / 1000, objetivo: numeros(camara.objetivo)[1], campo: parseFloat(camara.campo),
+  proporcion: (encuadre as Record<string, number>)[envase.id] ?? 1, camara: { theta: theta * grados, phi: phi * grados, radio } };
 ---
 <div class="app" data-visor={JSON.stringify({ id: envase.id, modelos, nombre, ml, medidas: m, colores })}
   data-entrada={entrada ? '' : undefined} style={`--luz:${primero.luz}`}>
@@ -41,6 +49,10 @@ const herramientas = ([
     <button type="button" class="vidrio redondo abrir" id="usar-camara" data-flota="boton" aria-label="Ver sobre la cámara" hidden>
       <Icono nombre="camara" /><Icono nombre="cerrar" /><span>Cámara</span>
     </button>
+    <label class="vidrio interruptor" data-flota="boton" title="Mostrar las medidas en el envase">
+      <Icono nombre="medidas" /><span><span class="solo-lector">Mostrar </span>Medidas<span class="solo-lector"> en el envase</span></span>
+      <input type="checkbox" role="switch" id="medir" checked /><b class="riel" aria-hidden="true"></b>
+    </label>
     <button type="button" class="vidrio redondo modo" id="modo" data-flota="boton" aria-label="Cambiar a modo claro">
       <Icono nombre="sol" /><Icono nombre="luna" />
     </button>
@@ -57,6 +69,7 @@ const herramientas = ([
       field-of-view={camara.campo} min-field-of-view={camara.campo} max-field-of-view={camara.campo} shadow-intensity={String(camara.sombra)} shadow-softness={String(camara.suavidad)} interaction-prompt="none">
       <button slot="ar-button" hidden></button>
     </model-viewer>
+    <canvas id="nube" data-nube={JSON.stringify(nube)} aria-hidden="true" hidden></canvas>
     <svg id="lineas" aria-hidden="true"></svg>
     </div>
     <p class="escala tenue" id="escala" aria-hidden="true">100 %</p>
@@ -67,13 +80,14 @@ const herramientas = ([
   <div class="vidrio barra" role="tablist" aria-label="Herramientas" data-flota="barra">
     <i class="marca" aria-hidden="true"></i>
     {herramientas.map((h, i) => (
-      <button type="button" role="tab" id={`tab-${h.id}`} data-herramienta={h.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-        <Icono nombre={h.id} /><span>{h.nombre}</span>
+      <button type="button" role="tab" id={`tab-${h.id}`} data-herramienta={h.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} title={h.nombre}>
+        <Icono nombre={h.id} /><span class="solo-lector">{h.nombre}</span>
       </button>
     ))}
   </div>
 
   <section class="vidrio tarjeta" aria-label="Envase" data-flota="tarjeta">
+    <i class="tinte" aria-hidden="true"></i>
     <div class="titulo">
       <h1>{nombre}{ml && <small> {ml} ml</small>}</h1>
       <p id="color-actual" aria-live="polite">{primero.nombre}</p>
@@ -92,32 +106,28 @@ const herramientas = ([
           {m.boquilla && <div><dt>Boquilla</dt><dd>{cm(m.boquilla)}</dd></div>}
           {m.panel_ancho && m.panel_alto && <div class="amplia"><dt>Panel frontal</dt><dd>{cm(m.panel_ancho, m.panel_alto)}</dd></div>}
         </dl>
-        <label class="interruptor">
-          <span>Mostrar<span class="resto"> en el envase</span></span>
-          <input type="checkbox" role="switch" id="medir" checked />
-          <i></i>
-        </label>
       </div>
       <div role="tabpanel" id="panel-envases" aria-labelledby="tab-envases">
-        <ul>
-          {envases.map((e) => (
-            <li><a class="fila ficha" href={enlaceEnvase(e.id)} data-envase={e.id} data-colores={e.data.colores.map((c) => c.id).join(' ')} aria-current={e.id === envase.id ? 'page' : undefined}>
-              <img src={`${RAIZ}modelos/${e.id}/${e.data.colores[0].id}.webp`} alt="" width="800" height="800" /><span>{e.data.nombre}</span>
+ <ul class="carrusel" data-carrusel>
+          {envases.map((e, i) => (
+            <li style={estilo(i, actual, piezas)}><a class="ficha" href={enlaceEnvase(e.id)} data-envase={e.id} data-colores={e.data.colores.map((c) => c.id).join(' ')} aria-current={e.id === envase.id ? 'page' : undefined}>
+              <i class="loseta"><img src={`${RAIZ}modelos/${e.id}/${e.data.colores[0].id}.webp`} alt="" width="800" height="800" draggable="false" /></i>
+              <span>{e.data.nombre}</span>{e.data.capacidad_ml && <small>{e.data.capacidad_ml} ml</small>}<em aria-hidden="true">Ver envase</em>
             </a></li>
           ))}
-          <li><a class="fila" href={CATALOGO}><span>Catálogo</span><Icono nombre="salir" /></a></li>
+          <li style={estilo(envases.length, actual, piezas)}><a class="ficha" href={CATALOGO}><i class="loseta"><Icono nombre="salir" /></i><span>Catálogo</span><em aria-hidden="true">Abrir</em></a></li>
         </ul>
       </div>
     </div>
 
     <div class="acciones">
       <button id="fijar" class="boton" type="button">Fijar aquí</button>
-      <button id="verar" class="boton" type="button" hidden>Ver en mi mesa</button>
+      <button id="verar" class="boton acento" type="button" hidden><Icono nombre="ar" /><span>Ver en mi espacio</span></button>
       <a class="cotizar" id="cotizar" href={enlaceCotizar(nombre, primero.nombre, ml)} target="_blank" rel="noopener"><Icono nombre="cotizar" />Cotizar</a>
     </div>
     {entrada && <a class="ver3d" id="ver3d" href={enlaceEnvase(envase.id)}>Ver en 3D</a>}
     <p class="aviso" id="aviso" hidden>Para verlo a tamaño real, mueve el celular despacio sobre la mesa antes de colocarlo.</p>
-    <p class="aviso sin-escala" id="guia-fijar" role="status">Apunta a tu mesa y toca Fijar aquí. Para verlo a tamaño real, usa Ver en mi mesa.</p>
+    <p class="aviso sin-escala" id="guia-fijar" role="status">Apunta a tu mesa y toca Fijar aquí. Para verlo a tamaño real, usa Ver en mi espacio.</p>
     <p class="guia-ar" id="guia-ar" role="status"></p>
   </section>
   <!-- Antes de pintar: el color del enlace, el boton de AR y la altura del piso. -->
@@ -128,6 +138,8 @@ const herramientas = ([
       // En un celular casi siempre hay AR: el boton se reserva ya y el visor lo confirma. Asi la tarjeta no salta.
       if (/Android|iPhone|iPad/.test(navigator.userAgent)) for (const id of ['#verar', '#aviso']) app.querySelector(id).hidden = false;
       else delete app.dataset.entrada; // en computador no hay AR: directo al visor
+      // El cargador reemplaza a la foto (scripts/cargador.ts). Si el programa no llega, la foto vuelve.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { app.dataset.formando = ''; setTimeout(() => { if (app.dataset.cargador === undefined) delete app.dataset.formando; }, 5000); }
       const e = app.querySelector('#escena');
       app.style.setProperty('--alto', e.clientHeight + 'px'); app.style.setProperty('--ancho', e.clientWidth + 'px');
       if (!c) return;
@@ -146,9 +158,12 @@ const herramientas = ([
   import { iniciarFlotar } from '../scripts/flotar';
   import { iniciarCamara } from '../scripts/camara';
   import { iniciarAR } from '../scripts/ar';
+  import { iniciarCarruseles } from '../scripts/carrusel';
+  import { iniciarCargador } from '../scripts/cargador';
   import { iniciarEntrada } from '../scripts/entrada';
   import { iniciarFijar } from '../scripts/fijar';
   const app = document.querySelector<HTMLElement>('[data-visor]')!;
+  iniciarCarruseles(app);
   iniciarTema(document.querySelector<HTMLButtonElement>('#modo')!);
   iniciarVidrio(app);
   iniciarFlotar(app);
@@ -156,9 +171,10 @@ const herramientas = ([
   iniciarAR(app);
   iniciarEntrada(app);
   iniciarFijar(app);
+  const cargador = iniciarCargador(app);
   // El motor 3D pesa: se carga cuando la miniatura ya termino de crecer, para no trabar la transicion.
   await (window as unknown as { llegada: Promise<void> }).llegada;
-  (await import('../scripts/visor')).iniciarVisor(app);
+  (await import('../scripts/visor')).iniciarVisor(app, cargador);
 </script>
 
 <style>
@@ -177,7 +193,7 @@ const herramientas = ([
 
   /* Modo camara: la imagen reemplaza al cuarto. El vidrio se vuelve mas denso y el logo va siempre en blanco. */
   .camara { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-scene) ease; }
-  .app[data-camara] { --glass: var(--glass-camara); --color-accent-text: var(--color-fg); }
+  .app[data-camara] { --glass: var(--glass-camara); --cota: var(--glass-camara); --color-accent-text: var(--color-fg); }
   .app[data-camara] .camara { opacity: 1; }
   .app[data-camara] .fondo { visibility: hidden; transition: visibility 0s var(--dur-scene); }
   .app[data-camara] header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 140px; background: linear-gradient(var(--velo-camara), transparent); pointer-events: none; }
@@ -187,8 +203,14 @@ const herramientas = ([
   .app[data-camara] .abrir :global(svg:nth-of-type(2)), .app[data-camara] .sin-escala { display: block; }
 
   /* Vidrio liquido. scripts/vidrio.ts agrega la refraccion del borde donde el navegador la admite. */
-  .vidrio { position: relative; background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7); backdrop-filter: blur(var(--glass-blur)) saturate(1.7); box-shadow: var(--glass-shadow); }
-  .vidrio::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(145deg, var(--glass-edge), var(--glass-edge-2) 35%, var(--glass-edge-2) 65%, var(--glass-edge)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .vidrio { position: relative; background: linear-gradient(155deg, var(--glass-glare), transparent 34%), var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7); backdrop-filter: blur(var(--glass-blur)) saturate(1.7); box-shadow: var(--glass-bisel), var(--glass-shadow); }
+  .vidrio::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: linear-gradient(145deg, var(--glass-edge), var(--glass-edge-2) 32%, var(--glass-edge-2) 62%, var(--glass-edge) 92%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  /* Segundo canto, por dentro: da el grosor de una lamina de vidrio. */
+  .tarjeta::after { content: ''; position: absolute; inset: 7px; border-radius: calc(var(--r-panel) - 7px); padding: 1px; opacity: .55; pointer-events: none; background: linear-gradient(145deg, var(--glass-edge), transparent 24%, transparent 74%, var(--glass-edge)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  /* El resplandor se cuela en el vidrio: entra por las esquinas y sale por debajo. */
+  .tinte { position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(75% 60% at 100% 100%, color-mix(in srgb, var(--glow) var(--tinte), transparent), transparent), radial-gradient(60% 50% at 0 0, color-mix(in srgb, var(--glow) calc(var(--tinte) * .45), transparent), transparent);
+    --filo: color-mix(in srgb, var(--glow) 40%, transparent); box-shadow: inset -10px -12px 22px -14px var(--filo), 14px 22px 44px -26px var(--filo); }
   /* Reflejo que recorre el vidrio con el raton. Lo mueve scripts/flotar.ts */
   .vidrio :global(.reflejo) { position: absolute; z-index: -1; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
   .vidrio :global(.reflejo i) { position: absolute; left: -160px; top: -160px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(closest-side, var(--glass-glare), transparent); opacity: 0; }
@@ -215,13 +237,17 @@ const herramientas = ([
   /* Misma camara que el visor, que en pantalla angosta aleja el envase: el 3D aparece encima sin que se note el relevo. */
   .portada { position: absolute; top: 50%; left: 50%; height: min(var(--alto, 62dvh), var(--ancho, 100vw) / var(--proporcion)); width: auto; max-width: none; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
   :global(.seguido:not(.llego)) .portada { view-transition-name: envase; }
+  /* Mientras el envase se forma solo se ven los puntos. Desde otro envase, su miniatura crece y se deshace en ellos. */
+  .app[data-formando] model-viewer, .app[data-formando] .portada { opacity: 0; }
+  #nube { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .app[data-cargador] model-viewer::part(default-progress-bar) { display: none; } /* el avance lo cuenta el cargador */
   model-viewer { width: 100%; height: 100%; --poster-color: transparent; --progress-bar-color: var(--color-accent); }
   #lineas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #lineas :global(line) { stroke: var(--color-fg); stroke-width: 1.5; }
-  #lineas :global(line.borde) { stroke: var(--color-bg); stroke-opacity: .55; stroke-width: 4; }
+  #lineas :global(line) { stroke: var(--color-fg); stroke-width: 1; stroke-opacity: .62; }
+  #lineas :global(line.borde) { stroke: var(--color-bg); stroke-opacity: .3; stroke-width: 3; }
   .app[data-camara] #lineas :global(line) { stroke: var(--linea-camara); }
   .app[data-camara] #lineas :global(line.borde) { stroke: var(--velo-camara); stroke-opacity: 1; }
-  .escena :global(.cota) { position: absolute; left: 0; top: 0; padding: var(--s1) var(--s3); border-radius: var(--r-pill); background: var(--color-bg-2); font-weight: 500; font-size: var(--fs-small); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; will-change: transform; }
+  .escena :global(.cota) { position: absolute; left: 0; top: 0; padding: 3px 10px; border-radius: var(--r-pill); background: linear-gradient(170deg, var(--glass-glare), transparent 60%), var(--cota); -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6); box-shadow: var(--cota-luz); font-weight: 500; font-size: .8125rem; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; will-change: transform; }
   .escena :global(.cota small) { font-weight: 400; font-size: inherit; color: var(--color-fg-2); }
   .escena :global(.punto) { width: 1px; height: 1px; pointer-events: none; }
   #lineas, .escena :global(.cota) { transition: opacity var(--dur-press) ease-out, scale var(--dur-press) var(--ease-out); }
@@ -232,8 +258,8 @@ const herramientas = ([
   .escala:global(.tenue) { scale: .92; }
 
   /* Entrada desde el catalogo: el envase y un solo boton. Lo demas llega al salir de ella. */
-  .app[data-entrada] :is(.barra, .paneles, .cotizar, .modo, #lineas), .app[data-entrada] .escena :global(.cota), .app:not([data-entrada]) .ver3d { display: none; }
-  .app[data-entrada] .boton { background: var(--color-fg); color: var(--color-bg); min-height: 56px; font-size: var(--fs-body); }
+  .app[data-entrada] :is(.barra, .paneles, .cotizar, .modo, .interruptor, #lineas), .app[data-entrada] .escena :global(.cota), .app:not([data-entrada]) .ver3d { display: none; }
+  .app[data-entrada] .boton { min-height: 56px; font-size: var(--fs-body); }
   .app[data-entrada] .aviso:not(.sin-escala) { display: block; order: -1; }
   .app[data-entrada] .titulo { order: -2; }
   .ver3d { justify-self: center; display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--s4); border-radius: var(--r-pill); font-size: var(--fs-small); color: var(--color-fg-2); text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
@@ -266,36 +292,46 @@ const herramientas = ([
   /* Entrada: las piezas llegan desde el fondo, una tras otra. Usa translate y scale
      sueltos para no chocar con el transform de scripts/flotar.ts */
   @keyframes llegar { from { opacity: 0; translate: 0 20px; scale: .9; } }
-  .redondo, .barra, .tarjeta { animation: llegar var(--dur-enter) var(--ease-out) backwards; }
+  .redondo, .interruptor, .barra, .tarjeta { animation: llegar var(--dur-enter) var(--ease-out) backwards; }
   .tarjeta { animation-delay: .1s; }
   .barra { animation-delay: .24s; }
-  :global(.seguido) :is(.redondo, .barra, .tarjeta) { animation: none; }
+  :global(.seguido) :is(.redondo, .interruptor, .barra, .tarjeta) { animation: none; }
 
   dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; padding-inline: var(--s1); }
   dt { font-size: var(--fs-small); color: var(--color-fg-2); line-height: 1.2; }
   dd { font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.3; white-space: nowrap; }
-  .amplia { display: none; }
 
-  /* En celular el interruptor es una columna mas de la fila de medidas. */
-  #panel-medidas { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
-  #panel-medidas dl { flex: 1; max-width: 340px; gap: var(--s2); }
-  .interruptor { position: relative; display: grid; justify-items: end; gap: 2px; min-width: var(--tap); min-height: var(--tap); align-content: center; cursor: pointer; font-size: var(--fs-small); line-height: 1.2; color: var(--color-fg-2); -webkit-tap-highlight-color: transparent; }
-  .resto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Interruptor de medidas, junto al modo: una capsula de vidrio con otra gota adentro. */
+  .interruptor { display: inline-flex; align-items: center; gap: var(--s2); height: var(--tap); padding-inline: var(--s3) 10px; border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .interruptor input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .interruptor i { display: block; width: 44px; height: 26px; padding: 3px; border-radius: var(--r-pill); background: var(--switch-off); }
-  .interruptor i::before { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--switch-knob); transition: transform var(--dur-press) var(--ease-out); }
-  .interruptor input:checked + i { background: var(--color-accent); }
-  .interruptor input:checked + i::before { transform: translateX(18px); }
-  .interruptor input:focus-visible + i { outline: 3px solid var(--color-fg); outline-offset: 3px; }
+  .riel { position: relative; display: block; width: 46px; height: 28px; padding: 3px; border-radius: var(--r-pill); background: var(--switch-off); box-shadow: var(--riel); overflow: hidden; }
+  .riel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--pieza-fondo), var(--color-accent); box-shadow: var(--riel); opacity: 0; transition: opacity var(--dur-fast) ease; }
+  .riel::before { content: ''; position: relative; z-index: 1; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--perilla); box-shadow: var(--perilla-luz); transition: transform var(--dur-fast) var(--ease-out); }
+  :checked + .riel::after { opacity: 1; }
+  :checked + .riel::before { transform: translateX(18px); }
+  .interruptor:active .riel::before { scale: .94; }
+  .interruptor input:focus-visible + .riel { outline: 3px solid var(--color-fg); outline-offset: 3px; }
 
-  ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s2); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .fila { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); padding-inline: var(--s4); border-radius: var(--r-control); text-decoration: none; white-space: nowrap; }
-  .fila[aria-current] { background: var(--glass-on); font-weight: 500; }
-  .ficha { padding-left: var(--s1); gap: 0; }
-  .ficha img { width: 56px; height: 56px; }
+  #panel-medidas dl { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); padding: 0; }
+  #panel-medidas dl div { display: grid; justify-items: center; align-content: center; min-height: 64px; border-radius: var(--r-control); background: var(--pieza-fondo); box-shadow: var(--pieza); }
+  #panel-medidas dl .amplia { display: none; }
 
-  .acciones { display: flex; gap: var(--s2); }
-  .boton { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--glass-on); font-weight: 500; text-decoration: none; white-space: nowrap; }
+  #panel-envases .carrusel { --lado: 68px; --aire: 0px; }
+  .ficha { --brillo: var(--glow); --t: var(--glass-on); --a: var(--glass-on); --b: var(--glass-on); display: grid; justify-items: center; text-decoration: none; text-align: center; font-size: .8125rem; line-height: 1.2; }
+  .ficha .loseta { display: grid; place-items: center; overflow: visible; margin-bottom: 6px; }
+  .ficha img { width: 100%; height: 100%; object-fit: contain; scale: 1.5; }
+  .ficha span { font-weight: 500; }
+  .ficha small { font-size: inherit; color: var(--color-fg-2); }
+  /* Arrastrar solo muestra: el que queda al centro invita a tocarlo. */
+  .ficha em { display: none; font-style: normal; font-weight: 500; color: var(--color-accent-text); white-space: nowrap; }
+  [data-centro] .ficha:not([aria-current]) em { display: block; }
+  [data-centro] .ficha:not([aria-current]) small { display: none; }
+
+  .acciones { position: relative; z-index: 1; display: flex; gap: var(--s2); }
+  .boton { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--pieza-fondo), color-mix(in srgb, var(--glow) 22%, transparent); box-shadow: var(--pieza); font-weight: 500; text-decoration: none; white-space: nowrap; }
+  /* La accion principal: el mismo vidrio, en el color de acento. */
+  .acento { gap: var(--s2); background: var(--acento-fondo); box-shadow: var(--acento-luz); color: var(--color-on-accent); }
+  .acento::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: var(--acento-canto); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
   /* Cotizar acompana, no compite con el envase. */
   .cotizar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); margin-inline: auto; padding-inline: var(--s3); border-radius: var(--r-pill); font-size: var(--fs-small); color: var(--color-fg-2); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
   .cotizar :global(svg) { width: 18px; height: 18px; }
@@ -304,16 +340,17 @@ const herramientas = ([
   @media (min-height: 780px) and (max-width: 1099px) { .aviso:not(.sin-escala) { display: block; } }
 
   .barra { order: 2; justify-self: center; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--s1); border-radius: var(--r-pill); }
-  .barra button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 88px; min-height: 52px; padding: var(--s1) var(--s3); border: 1px solid transparent; border-radius: var(--r-pill); background: transparent; color: var(--color-fg-2); font-size: .8125rem; line-height: 1.1; font-weight: 500; }
+  .barra button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 72px; min-height: var(--tap); padding: 0; border: 1px solid transparent; border-radius: var(--r-pill); background: transparent; color: var(--color-fg-2); }
   .barra button[aria-selected='true'] { color: var(--color-fg); }
   /* Una sola marca que se desliza hasta la herramienta elegida. */
-  .marca { grid-area: 1 / 1; border-radius: var(--r-pill); background: var(--glass-on); translate: calc(var(--i, 0) * 100%) 0; transition: translate var(--dur-scene) var(--ease-out); }
+  .marca { grid-area: 1 / 1; border-radius: var(--r-pill); background: var(--pieza-fondo); box-shadow: var(--pieza); translate: calc(var(--i, 0) * 100%) 0; transition: translate var(--dur-scene) var(--ease-out); }
   .barra button:nth-of-type(1) { grid-area: 1 / 1; } .barra button:nth-of-type(2) { grid-area: 1 / 2; } .barra button:nth-of-type(3) { grid-area: 1 / 3; }
 
-  .boton, .barra button, .fila { position: relative; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
-  .boton:active, .barra button:active, .fila:active, .cotizar:active { transform: scale(.97); }
+  .boton, .barra button { position: relative; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-press) var(--ease-out); }
+  .boton:active, .barra button:active, .cotizar:active { transform: scale(.97); }
 
-  @media (max-width: 359px) { .logo img { width: 100px; height: auto; } }
+  @media (max-width: 599px) { .interruptor > span, .abrir > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .abrir { padding-inline: var(--s3); } }
+  @media (max-width: 359px) { .logo img { width: 100px; height: auto; } .acento { font-size: var(--fs-small); gap: 6px; } .cotizar { padding-inline: var(--s1); } }
 
   /* Celular acostado: la tarjeta y la barra pasan al lado. */
   @media (max-width: 1099px) and (max-height: 560px) and (orientation: landscape) {
@@ -336,7 +373,7 @@ const herramientas = ([
     .barra { left: var(--s7); grid-auto-flow: row; grid-auto-rows: 1fr; gap: var(--s1); padding: var(--s2); border-radius: var(--r-panel); transform: perspective(1100px) rotateY(7deg); }
     .marca { border-radius: calc(var(--r-panel) - var(--s2)); translate: 0 calc(var(--i, 0) * (100% + var(--s1))); }
     .barra button:nth-of-type(2) { grid-area: 2 / 1; } .barra button:nth-of-type(3) { grid-area: 3 / 1; }
-    .barra button { min-width: 80px; min-height: 68px; gap: 6px; font-size: var(--fs-small); border-radius: calc(var(--r-panel) - var(--s2)); }
+    .barra button { min-width: 56px; min-height: 56px; border-radius: calc(var(--r-panel) - var(--s2)); }
 
     .tarjeta { right: var(--s7); width: 332px; padding: var(--s5); gap: var(--s5); transform: perspective(1100px) rotateY(-7deg); }
     .titulo { display: grid; gap: var(--s1); padding: 0; }
@@ -344,33 +381,30 @@ const herramientas = ([
     .paneles { align-items: start; }
 
     #panel-medidas { display: block; }
-    #panel-medidas dl { grid-template-columns: 1fr; padding: 0; gap: 0; max-width: none; }
-    .interruptor { display: flex; align-items: center; justify-content: space-between; font-size: inherit; color: inherit; border-top: 1px solid var(--glass-line); }
-    .resto { position: static; width: auto; height: auto; clip-path: none; }
-    dl div { display: flex; align-items: baseline; justify-content: space-between; padding-block: 6px; }
-    dl div + div { border-top: 1px solid var(--glass-line); }
-    ul { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
-    .fila { height: 100%; flex-direction: column; justify-content: center; padding: var(--s2) var(--s2) var(--s3); white-space: normal; text-align: center; }
-    .ficha img { width: 100%; height: auto; }
-    li:last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; }
-    li:last-child:nth-child(odd) .fila { flex-direction: row; padding: var(--s2); }
+    #panel-medidas dl { grid-template-columns: 1fr; padding: 0; gap: 6px; max-width: none; }
+    #panel-medidas dl :is(div, .amplia) { display: flex; min-height: 0; align-items: baseline; justify-content: space-between; padding: 6px var(--s4); border-radius: var(--r-pill); background: var(--pieza-fondo); box-shadow: var(--pieza); }
+    #panel-envases .carrusel { --lado: 104px; --aire: var(--s1); }
+    .ficha { font-size: var(--fs-small); }
+    .ficha .loseta { aspect-ratio: 4 / 5; margin-bottom: var(--s2); }
     .cotizar { margin: 0; padding: 0; }
   }
   @media (hover: hover) and (pointer: fine) {
-    .boton:hover, .barra button:not([aria-selected='true']):hover, .fila:not([aria-current]):hover { background: var(--glass-hover); color: var(--color-fg); }
+    .ver3d:hover { color: var(--color-fg); }
+    .barra button:not([aria-selected='true']):hover { background: var(--glass-hover); color: var(--color-fg); }
     .cotizar:hover { color: var(--color-fg); }
   }
-  @media (forced-colors: active) { .interruptor i { border: 1px solid ButtonText; } .barra button[aria-selected='true'], .fila[aria-current] { border: 1px solid Highlight; } }
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .vidrio { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+  @media (forced-colors: active) { .riel { border: 1px solid ButtonText; } :checked + .riel { background: Highlight; } .barra button[aria-selected='true'] { border: 1px solid Highlight; } }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .vidrio, .escena :global(.cota) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
   @media (prefers-reduced-motion: reduce) {
     @keyframes aparecer { from { opacity: 0; } }
-    .redondo, .barra, .tarjeta { animation: aparecer .2s ease-out backwards; }
+    .redondo, .interruptor, .barra, .tarjeta { animation: aparecer .2s ease-out backwards; }
     .luz, .marca, .objeto, model-viewer { transition: none; }
     .paneles > * { scale: none !important; filter: none !important; transition: opacity var(--dur-press) ease-out; }
     .escena :global(.cota.tenue) { scale: none; }
   }
   /* scripts/flotar.ts lo activa si el equipo no sostiene los cuadros. */
-  .app:global([data-ligero]) { --glass: color-mix(in srgb, var(--glass-solid) 86%, transparent); }
+  .app:global([data-ligero]) { --glass: color-mix(in srgb, var(--glass-solid) 86%, transparent); --cota: var(--glass); }
+  .app:global([data-ligero]) .escena :global(.cota) { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .app:global([data-ligero]) .vidrio { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-  @media (prefers-reduced-motion: reduce) { .boton, .barra button, .fila, .cotizar, .interruptor i::before { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .boton, .barra button, .cotizar, .riel::before, .riel::after { transition: none; } }
 </style>

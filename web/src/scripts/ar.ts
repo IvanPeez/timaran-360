@@ -1,4 +1,4 @@
-/** Boton "Ver en mi mesa": el envase queda fijo y a tamano real, con colores y medidas dentro del AR.
+/** Boton "Ver en mi espacio": el envase queda fijo y a tamano real, con colores y medidas dentro del AR.
  *  iPhone: Quick Look abre un archivo con todos los colores y un panel 3D que se toca (herramientas/panel-ar.mjs).
  *  Android: AR en la propia pagina (WebXR) con nuestra tarjeta encima; el visor solo muestra lo que tiene dentro,
  *  asi que la tarjeta entra en el mientras dura. Si no abre, el visor intenta con la app de Google (Scene Viewer). */
@@ -45,11 +45,11 @@ export function iniciarAR(app: HTMLElement) {
     };
   }
   // Android necesita el modelo cargado para abrir; hasta entonces el boton lo dice.
-  const rotuloBoton = boton.textContent!;
+  const texto = boton.querySelector('span')!, rotuloBoton = texto.textContent!;
   if (android) {
     visor.addEventListener('load', () => { if (!anclarEnMesa(visor)) console.warn('AR: el visor cambio por dentro, no se pudo anclar'); }, { once: true });
-    boton.disabled = true; boton.textContent = 'Preparando…';
-    const lista = () => { boton.disabled = false; boton.textContent = rotuloBoton; };
+    boton.disabled = true; texto.textContent = 'Preparando…';
+    const lista = () => { boton.disabled = false; texto.textContent = rotuloBoton; };
     visor.addEventListener('load', lista, { once: true }); visor.addEventListener('error', lista, { once: true });
   }
   const fin = () => app.dispatchEvent(new Event('ar-fin'));
