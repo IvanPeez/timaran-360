@@ -1,5 +1,5 @@
 /** npm run definitiva: compila la app para www.timaran.co/360/ en web/dist-definitiva.
- *  npm run definitiva -- --publicar: ademas la sube a la rama `vercel`, que el proyecto timaran-360 de Vercel publica solo.
+ *  npm run publicar: ademas la sube a la rama `vercel`, que el proyecto timaran-360 de Vercel publica solo.
  *  La web de timaran.co solo le pasa las direcciones que empiezan por /360/. */
 import { execFileSync, execSync } from 'node:child_process';
 import { copyFileSync, rmSync, writeFileSync } from 'node:fs';

@@ -15,7 +15,7 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026. Capacidad confirmada por el usuario: 110 ml. La portada abre con Vale (el de menor `orden`).
 - Tercer envase: Corrugado, de 60 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-03` y su estado está en `envases/envase-03/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
 - Cuarto envase: Cintura, de 30 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-04` y su estado está en `envases/envase-04/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
-- Nada está publicado en timaran.co. La página de prueba en internet tiene a Vale, Rassas, Corrugado y Cintura. Pendiente: confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
+- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado y Cintura. Pendiente: confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
 
 ## Continuar en otro equipo
 1. Instala Git, Node.js 22 o superior, Python 3 y Claude Code. Blender 5.1 o superior solo hace falta para cambiar el modelo.
@@ -55,9 +55,22 @@ https://ivanpeez.github.io/timaran-360/ (GitHub Pages, rama `gh-pages`).
 
 Para actualizarla, desde `web/`: `npm run paginas -- --publicar`. Sube solo la versión compilada; el código se guarda aparte, con un commit en `main`. No es la dirección definitiva: no imprimir el QR con ella.
 
+## Trabajar en la app
+
+En un equipo nuevo, con Git, Node 24 y Chrome (o Edge) instalados y acceso a este repositorio en GitHub:
+
+```
+git clone https://github.com/IvanPeez/timaran-360.git
+cd timaran-360/web
+npm ci
+npm run derivados
+```
+
+Para cada cambio, desde `web/`: `git pull` antes de empezar, `npm run dev` para verlo en `http://localhost:4321`, commit y push a `main` para guardarlo, y `npm run publicar` para que salga en timaran.co. El push a `main` guarda, pero no publica.
+
 ## Dirección definitiva
 
-`www.timaran.co/360/` (sin publicar todavía). `npm run definitiva` (en `web/`) la compila en `web/dist-definitiva/`; con `-- --publicar` la sube a la rama `vercel`, y el proyecto `timaran-360` de Vercel la publica solo. Las demás ramas no se publican en Vercel (`vercel.json`). La web de timaran.co necesita una sola regla en su `vercel.json`: pasar `/360/` a ese proyecto, antes de la regla general.
+`www.timaran.co/360/`, publicada el 29-12-2026. `npm run definitiva` (en `web/`) la compila en `web/dist-definitiva/`; `npm run publicar` además la sube a la rama `vercel`, y el proyecto `timaran-360` de Vercel la publica solo. Las demás ramas no se publican en Vercel (`vercel.json`). La web de timaran.co (repositorio `TimaranWeb`) pasa `/360/` a ese proyecto con dos reglas en su `vercel.json`. No quitarlas: los QR impresos dependen de ellas.
 
 ## AR de iPhone con panel
 
