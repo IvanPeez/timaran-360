@@ -1,6 +1,7 @@
-/** npm run definitiva: compila la app para www.timaran.co/360/ en web/dist-definitiva. No publica nada.
- *  Se sube como proyecto aparte de Vercel; la web de timaran.co solo le pasa las direcciones que empiezan por /360/. */
-import { execSync } from 'node:child_process';
+/** npm run definitiva: compila la app para www.timaran.co/360/ en web/dist-definitiva.
+ *  npm run definitiva -- --publicar: ademas la sube a la rama `vercel`, que el proyecto timaran-360 de Vercel publica solo.
+ *  La web de timaran.co solo le pasa las direcciones que empiezan por /360/. */
+import { execFileSync, execSync } from 'node:child_process';
 import { copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -22,4 +23,12 @@ writeFileSync(`${salida}vercel.json`, JSON.stringify({
     cabecera('/(.*).usdz', 'Content-Type', 'model/vnd.usdz+zip'), // iPhone lo exige para abrir el AR
   ],
 }, null, 2));
+if (process.argv.includes('--publicar')) {
+  const destino = execSync('git remote get-url origin', { cwd: web, encoding: 'utf8' }).trim(), dueno = destino.split('/').at(-2);
+  const correo = execSync('git log -1 --format=%ae origin/main', { cwd: web, encoding: 'utf8' }).trim(); // el mismo autor de main: Vercel solo publica a miembros del equipo
+  const git = (...a) => execFileSync('git', ['-c', 'core.autocrlf=false', '-c', `user.name=${dueno}`, '-c', `user.email=${correo}`, ...a], { cwd: salida, stdio: 'inherit' });
+  git('init', '-q', '-b', 'vercel'); git('add', '-A'); git('commit', '-q', '-m', 'Version compilada para www.timaran.co/360');
+  git('push', '-q', '--force', destino, 'vercel'); // la rama solo guarda la ultima version compilada
+  console.log('Subida a la rama vercel');
+}
 console.log(salida);

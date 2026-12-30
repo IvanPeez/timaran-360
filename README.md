@@ -57,7 +57,7 @@ Para actualizarla, desde `web/`: `npm run paginas -- --publicar`. Sube solo la v
 
 ## Dirección definitiva
 
-`www.timaran.co/360/` (sin publicar todavía). `npm run definitiva` (en `web/`) la compila en `web/dist-definitiva/`, que se sube como proyecto aparte de Vercel. La web de timaran.co necesita una sola regla en su `vercel.json`: pasar `/360/` a ese proyecto, antes de la regla general.
+`www.timaran.co/360/` (sin publicar todavía). `npm run definitiva` (en `web/`) la compila en `web/dist-definitiva/`; con `-- --publicar` la sube a la rama `vercel`, y el proyecto `timaran-360` de Vercel la publica solo. Las demás ramas no se publican en Vercel (`vercel.json`). La web de timaran.co necesita una sola regla en su `vercel.json`: pasar `/360/` a ese proyecto, antes de la regla general.
 
 ## AR de iPhone con panel
 

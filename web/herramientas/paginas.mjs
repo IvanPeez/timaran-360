@@ -11,6 +11,7 @@ const repositorio = destino.match(/([^/]+?)(\.git)?$/)[1], dueno = destino.split
 rmSync(salida, { recursive: true, force: true });
 execSync('npm run build', { cwd: web, stdio: 'inherit', env: { ...process.env, BASE: `/${repositorio}/`, SALIDA: './dist-paginas' } });
 writeFileSync(`${salida}.nojekyll`, ''); // sin esto GitHub omite la carpeta _astro
+writeFileSync(`${salida}vercel.json`, '{ "git": { "deploymentEnabled": false } }'); // esta rama es de GitHub: Vercel no la publica
 if (process.argv.includes('--publicar')) {
   const git = (...a) => execFileSync('git', ['-c', 'core.autocrlf=false', '-c', `user.name=${dueno}`, '-c', `user.email=${dueno}@users.noreply.github.com`, ...a], { cwd: salida, stdio: 'inherit' });
   git('init', '-q', '-b', 'gh-pages'); git('add', '-A'); git('commit', '-q', '-m', 'Version compilada');
