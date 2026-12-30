@@ -66,6 +66,6 @@ Probar en el celular: `node envases/comun/servir_muestra.mjs envase-05 --wifi`. 
 Solo los pintados: `--colores rosa-viejo,azul-marino,negro-satinado,celeste,naranja,cafe,turquesa,rosado` en los dos scripts de Blender (con `--hoja iphone_pintados.png` en el segundo) y la misma lista como tercer dato de `optimizar.mjs`.
 
 ## Fase 6: web y QR
-Hecha en el equipo del usuario el 30-12-2026 con los 14 colores; falta su aprobación y no está publicada. Capturas en `renders/fase6/`. Referencia en la dirección y en el QR: `bala-30`. No imprimir el QR hasta publicar la página y probarlo en un celular.
+Hecha en el equipo del usuario el 30-12-2026 con los 14 colores, aprobada y publicada ese mismo día en www.timaran.co/360/ar/bala-30/. Falta probar el QR y la AR en un celular real. Capturas en `renders/fase6/`. Referencia en la dirección y en el QR: `bala-30`. No imprimir el QR hasta probarlo en un celular.
 
 Desde la raíz: `node envases/comun/preparar_web.mjs envase-05 aprobado_v07 bala`. Luego, desde `web/`: `npm run miniaturas`, `npm run derivados`, `npm run puntos`, `npm run qr -- https://www.timaran.co/360/` y `npm run build`. La ficha lleva `textura_intacta`, como Cintura, para que el vidrio liso no salga moteado en iPhone. Con más de 6 colores, el panel de AR de iPhone usa dos filas de botones (`GRANDE` en `web/herramientas/panel-ar.mjs`).

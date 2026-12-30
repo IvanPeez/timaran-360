@@ -14,13 +14,14 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Segundo envase: Rassas, de 110 ml, con cuatro colores. Su identificador es `envase-02`. Sus archivos viven en `envases/envase-02/` y su estado en `envases/envase-02/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026. Capacidad confirmada por el usuario: 110 ml. La portada abre con Vale (el de menor `orden`).
 - Tercer envase: Corrugado, de 60 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-03` y su estado está en `envases/envase-03/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
 - Cuarto envase: Cintura, de 30 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-04` y su estado está en `envases/envase-04/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
-- Quinto envase: Bala, de 30 ml, con 14 colores: seis transparentes y ocho pintados. Su identificador es `envase-05` y su estado está en `envases/envase-05/BRIEF.md`. Fases 1 a 5 aprobadas; la 6 está en la web local, pendiente de aprobación y sin publicar.
-- Sexto envase: Cartier, de 30 ml, con los mismos 14 colores. Su identificador es `envase-06` y su estado está en `envases/envase-06/BRIEF.md`. Fases 1 a 5 aprobadas; la 6 está en la web local, pendiente de aprobación y sin publicar.
-- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado y Cintura.
+- Quinto envase: Bala, de 30 ml, con 14 colores: seis transparentes y ocho pintados. Su identificador es `envase-05` y su estado está en `envases/envase-05/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
+- Sexto envase: Cartier, de 30 ml, con los mismos 14 colores. Su identificador es `envase-06` y su estado está en `envases/envase-06/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
+- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado, Cintura, Bala y Cartier.
 
 ### Pendiente
 - Confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
 - Probar en un celular real el QR y la realidad aumentada de Corrugado y Cintura, y en iPhone los colores nuevos de Vale.
+- Probar en un iPhone y en un Android el QR y la realidad aumentada de Bala y Cartier, sobre todo el panel de iPhone con dos filas de colores.
 - Confirmar el nombre comercial de Corrugado y Cintura antes de imprimir: va en la dirección del QR.
 - Medir el ancho y el fondo de la base de Corrugado y Cintura; hoy están estimados con fotos.
 
@@ -81,7 +82,7 @@ Para cada cambio, desde `web/`: `git pull` antes de empezar, `npm run dev` para 
 
 ## AR de iPhone con panel
 
-`npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: los seis colores, un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi espacio". Hay que repetirlo si cambian los modelos, los colores o las medidas.
+`npm run panel-ar` crea `web/public/modelos/<id>/panel/<color>.usdz`: todos los colores (14 como máximo), un panel que se toca y las medidas, en un solo archivo. Lo abre el botón "Ver en mi espacio". Hay que repetirlo si cambian los modelos, los colores o las medidas.
 
 ## Cargador
 
