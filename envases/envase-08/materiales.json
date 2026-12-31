@@ -1,0 +1,81 @@
+{
+ "nota": "capas, refuerzo y brillo: muestra de la fase 2 (sRGB, mezcla del navegador). variantes: paso = luz lineal que queda tras cruzar el envase (dos paredes) y paso_disco = tras cruzar el disco de la base, medidos en 05-colores.webp y, para el lila, tambien en 01-frente-sin-tapa.jpg; pet y disco = color de cada cara en Cycles, calculado con 31_render_colores.py --calibrar.",
+ "capas": {
+  "atras": [
+   [84, 62, 138],
+   0.2
+  ],
+  "fondo": [
+   [80, 54, 148],
+   0.58
+  ],
+  "claro": [
+   [236, 232, 240],
+   0.12
+  ],
+  "afuera": [
+   [84, 62, 138],
+   0.25
+  ]
+ },
+ "opacidad_max": [0.8, 0.93],
+ "refuerzo": {
+  "base": 0.22,
+  "hombro": 0.1,
+  "ranura": 0.22,
+  "relieve": 0.12
+ },
+ "brillo": [
+  [255, 255, 255],
+  0.55
+ ],
+ "cuerpo_rugosidad": 0.06,
+ "cuerpo_ior": 1.25,
+ "tapa": [
+  [236, 237, 235],
+  0.5
+ ],
+ "valvula": [
+  [232, 231, 227],
+  0.25
+ ],
+ "tubo": [
+  [244, 243, 241],
+  0.45
+ ],
+ "inicial": "lila",
+ "variantes": {
+  "rosa": {
+   "nombre": "Rosado",
+   "muestra": "#e3b6c0",
+   "paso": [0.95, 0.76, 0.8],
+   "paso_disco": [0.84, 0.42, 0.62],
+   "pet": [0.993, 0.948, 0.963],
+   "disco": [0.929, 0.66, 0.799]
+  },
+  "rojo": {
+   "nombre": "Rojo",
+   "muestra": "#c8371a",
+   "paso": [0.93, 0.15, 0.05],
+   "paso_disco": [0.71, 0.08, 0.06],
+   "pet": [0.989, 0.607, 0.429],
+   "disco": [0.847, 0.392, 0.538]
+  },
+  "lila": {
+   "nombre": "Lila",
+   "muestra": "#a693c9",
+   "paso": [0.63, 0.56, 0.8],
+   "paso_disco": [0.3, 0.3, 0.8],
+   "pet": [0.89, 0.871, 0.96],
+   "disco": [0.586, 0.599, 0.924]
+  },
+  "amarillo": {
+   "nombre": "Amarillo",
+   "muestra": "#d9a800",
+   "paso": [0.97, 0.56, 0.002],
+   "paso_disco": [0.95, 0.45, 0.004],
+   "pet": [1, 0.868, 0.073],
+   "disco": [0.98, 0.77, 0.239]
+  }
+ }
+}

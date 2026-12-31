@@ -12,7 +12,7 @@ import { focal } from './fijar';
 type V3 = [number, number, number];
 interface Color { id: string; nombre: string; luz: string; exposicion?: number }
 let camara = base; // se ajusta a la altura del envase en iniciarVisor
-interface Datos { id: string; nombre: string; ml?: number; medidas: Record<'alto' | 'ancho' | 'fondo', number>; colores: Color[] }
+interface Datos { id: string; nombre: string; ml?: number; medidas: Record<'alto' | 'ancho' | 'fondo', number> & { alto_sin_tapa?: number }; colores: Color[] }
 interface Linea { p: string; q: string; trazos: SVGLineElement[] }
 
 const pos = (p: V3) => p.map((q) => q / 1000 + 'm').join(' ');
@@ -52,6 +52,7 @@ function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Dat
   ];
 
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  let soloAlto = false; // sin la tapa, el ancho y el fondo ya no son los del envase
   let ver = false, listo = false, sx = 1, sz = 1;
   let avance = 1, cuadro = 0, salida = 0; // avance: cuanto se ha trazado, de 0 a 1
   function ubicar() {
@@ -73,8 +74,9 @@ function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Dat
     const si = (ver || salida > 0) && listo;
     svg.classList.toggle('oculto', !si);
     for (const { et, lineas, baja, w, h } of cotas) {
-      et.classList.toggle('oculto', !si);
-      if (!si) continue;
+      const esta = si && !(soloAlto && baja);
+      et.classList.toggle('oculto', !esta);
+      if (!esta) { for (const l of lineas) for (const t of l.trazos) t.classList.add('oculto'); continue; }
       let largo = 0;
       lineas.forEach((l, i) => {
         const p = visor.queryHotspot(l.p)?.canvasPosition, q = visor.queryHotspot(l.q)?.canvasPosition;
@@ -131,6 +133,12 @@ function crearCotas(visor: ModelViewerElement, escena: HTMLElement, medidas: Dat
   new ResizeObserver(() => { medir(); redibujar(); }).observe(escena);
   document.fonts.ready.then(medir);
   return {
+    /** El alto cambia al quitar la tapa. */
+    alto(mm: number, solo: boolean) {
+      soloAlto = solo;
+      for (const { e, mm: p } of puntos) if (p[1] > 0) { p[1] = mm; visor.updateHotspot({ name: e.slot, position: pos([p[0] * sx, mm, p[2] * sz]) }); }
+      cotas[0].et.innerHTML = `<small>Alto</small> ${cm(mm)}`; medir(); redibujar();
+    },
     listo() { if (listo) return redibujar(); listo = true; if (ver) trazar(); },
     mostrar(si: boolean) {
       if (si === ver) return;
@@ -227,8 +235,49 @@ function usarLigero(visor: HTMLElement) {
   if (!/Android/.test(navigator.userAgent)) return true;
   const clave = Object.getOwnPropertySymbols(visor).find((s) => s.description === 'arAnchor');
   const enlace = clave && (visor as unknown as Record<symbol, HTMLAnchorElement>)[clave];
-  enlace?.addEventListener('click', () => { enlace.href = enlace.href.replace(/ligero(%2F|\/)/i, ''); });
+  enlace?.addEventListener('click', () => { enlace.href = enlace.href.replace(/ligero(%2F|\/)/i, ''); if (visor.closest('[data-sin-tapa]')) enlace.href = enlace.href.replace('.glb', '_sin-tapa.glb'); });
   return !!enlace;
+}
+
+/** Quita y pone la tapa sin cargar otro modelo: es una pieza suelta del .glb. Sirve igual dentro del AR de Android.
+ *  Usa la escena interna del visor; si algun dia no se encuentra, el boton no aparece. */
+function crearTapa(visor: ModelViewerElement, app: HTMLElement, datos: Datos, cotas: ReturnType<typeof crearCotas>) {
+  const boton = app.querySelector<HTMLButtonElement>('#tapa'), sinTapa = datos.medidas.alto_sin_tapa;
+  if (!boton || !sinTapa) return;
+  interface Pieza { name: string; visible: boolean; position: { y: number }; material?: { opacity: number; transparent: boolean; needsUpdate: boolean }; traverse(f: (p: Pieza) => void): void }
+  const SUBE = .022, PONER = 260, QUITAR = 200; // m y ms
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)'), alto = app.querySelector<HTMLElement>('#alto')!;
+  let puesta = true, avance = 1, desde = 1, cuadro = 0, inicio = 0, y0 = 0; // avance: 1 puesta, 0 fuera
+  let escena: (Pieza & { queueRender(): void }) | undefined, tapa: Pieza | undefined;
+  const pintar = () => {
+    if (!tapa || !escena) return;
+    tapa.visible = avance > 0; tapa.position.y = y0 + (quieto.matches ? 0 : SUBE * (1 - avance));
+    tapa.traverse(({ material: m }) => { if (!m) return; const mezcla = avance < 1; if (m.transparent !== mezcla) { m.transparent = mezcla; m.needsUpdate = true; } m.opacity = avance; });
+    escena.queueRender();
+  };
+  const mover = (ahora: number) => {
+    const meta = Number(puesta), k = limitar((ahora - inicio) / (puesta ? PONER : QUITAR), 0, 1);
+    avance = k < 1 ? desde + (meta - desde) * (1 - (1 - k) ** 3) : meta; pintar(); // arranca rapido y se asienta, tambien si la cambian a mitad de camino
+    cuadro = k < 1 ? requestAnimationFrame(mover) : 0;
+  };
+  boton.addEventListener('click', () => {
+    puesta = !puesta;
+    boton.textContent = puesta ? 'Quitar tapa' : 'Poner tapa';
+    app.toggleAttribute('data-sin-tapa', !puesta);
+    const mm = puesta ? datos.medidas.alto : sinTapa; alto.textContent = cm(mm); cotas.alto(mm, !puesta);
+    app.dispatchEvent(new Event('tapa')); // el iPhone baja el archivo que corresponde (ar.ts)
+    // Dentro del AR la pagina no recibe cuadros de animacion: cambia de una vez.
+    cancelAnimationFrame(cuadro);
+    if (boton.dataset.ar !== undefined) { avance = Number(puesta); return pintar(); }
+    desde = avance; inicio = performance.now(); cuadro = requestAnimationFrame(mover);
+  });
+  visor.addEventListener('load', () => { // cada color trae su propia tapa: queda como estaba la anterior
+    const clave = Object.getOwnPropertySymbols(visor).find((s) => s.description === 'scene');
+    escena = clave && (visor as unknown as Record<symbol, typeof escena>)[clave]; const piezas: Pieza[] = [];
+    escena?.traverse((p) => { if (p.name === 'tapa') piezas.push(p); });
+    tapa = piezas[0]; boton.hidden = !tapa; if (!tapa) return;
+    y0 = tapa.position.y; pintar();
+  });
 }
 
 /** El visor anuncia el giro y la carga en ingles: aqui van en espanol para el lector de pantalla. */
@@ -247,6 +296,7 @@ export function iniciarVisor(app: HTMLElement, cargador: Cargador) {
   const visor = $<ModelViewerElement>('visor'), fallo = $('fallo');
   camara = camaraDe(base, datos.medidas.alto);
   const cotas = crearCotas(visor, $('objeto'), datos.medidas);
+  crearTapa(visor, app, datos, cotas);
   const radios = [...app.querySelectorAll<HTMLInputElement>('input[name=color]')];
   const fichas = [...app.querySelectorAll<HTMLAnchorElement>('[data-envase]')];
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
@@ -272,14 +322,17 @@ export function iniciarVisor(app: HTMLElement, cargador: Cargador) {
 
   const ligero = usarLigero(visor);
 
+  let otro: AbortController | undefined; // el color anterior deja de escuchar a la tapa
   function elegir(id: string | null) {
     const c = datos.colores.find((q) => q.id === id) ?? datos.colores[0];
+    otro?.abort();
     const cambia = !!visor.src;
     if (cambia) app.classList.add('cambiando');
     const ruta = `${RAIZ}modelos/${datos.id}/${c.id}`;
     fallo.hidden = true;
     // iPhone: un archivo con todos los colores y un panel que se toca dentro del AR (npm run panel-ar).
-    visor.setAttribute('ios-src', `${RAIZ}modelos/${datos.id}/panel/${c.id}.usdz`);
+    const deIphone = () => visor.setAttribute('ios-src', `${RAIZ}modelos/${datos.id}/panel/${c.id}${app.dataset.sinTapa === undefined ? '' : '_sin-tapa'}.usdz`);
+    deIphone(); app.addEventListener('tapa', deIphone, { signal: (otro = new AbortController()).signal });
     visor.src = ligero ? ruta.replace(/([^/]+)$/, 'ligero/$1.glb') : `${ruta}.glb`;
     visor.exposure = c.exposicion ?? 1;
     const rotulo = $('color-actual'); rotulo.textContent = c.nombre;

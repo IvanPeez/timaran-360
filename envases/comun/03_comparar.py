@@ -56,6 +56,9 @@ for n, c in json.loads((ENV / "camaras.json").read_text(encoding="utf-8")).items
     cam.matrix_world = Matrix.Translation(Vector(c["pos_mm"]) * MM) @ Matrix((r, u, -f)).transposed().to_4x4()
     sc.camera = cam
     bpy.context.view_layer.update()
+    if "tapa_en_mesa_mm" in c or c.get("sin_tapa"):                       # fotos con el envase destapado
+        t = bpy.data.objects["tapa"]; t.hide_render = bool(c.get("sin_tapa"))
+        if not t.hide_render: x, y = c["tapa_en_mesa_mm"]; t.location = (x*MM, y*MM, -min(v.co.z for v in t.data.vertices))
     luces = [luz(cam, -.25, .2, .12, .12, 1.0), luz(cam, .3, .05, .1, .2, .35), luz(cam, .1, .3, -.2, .15, .8)]
     sc.render.filepath = str(SAL / f"{n}.png")
     bpy.ops.render.render(write_still=True)

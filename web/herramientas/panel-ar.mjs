@@ -1,6 +1,7 @@
 /** npm run panel-ar: arma el AR de iPhone con panel propio (public/modelos/<id>/panel/<color>.usdz).
  *  Quick Look no admite la interfaz de la pagina, pero si objetos que se tocan. Cada archivo trae todos los colores,
  *  un panel junto al envase y las medidas; el nombre del archivo dice con que color abre.
+ *  Si el envase trae alto_sin_tapa, el panel suma un interruptor para quitarla, y hay un archivo mas por color que abre sin ella.
  *  Parte de los .usdz de cada color, sin Blender. El formato es el de los "behaviors" de Apple para USDZ. */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,11 +12,13 @@ import sharp from 'sharp';
 import { USDCParser } from 'three/examples/jsm/loaders/usd/USDCParser.js';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url)), DATOS = join(WEB, 'src/content/envases');
+const SOLO = process.argv.slice(2);      // npm run panel-ar -- envase-08: solo ese
 const LADO = 1280;                       // px de la textura de cada vidrio: van varias en un archivo. Con 1024 las aristas ya se ablandan
 const ATLAS = 2048, PX = 10;             // imagen de los rotulos, a 10 px por mm
 const PANEL = { w: 100, h: 42, y: 6, z: 58, giro: -75 }; // mm. Casi acostado frente al envase, para no taparlo
 const GRANDE = { ...PANEL, h: 57, y: 5.5, z: 74, giro: -80 };  // con mas de 6 colores: dos filas de botones, un solo panel y el nombre de cada color aparte
 const muchos = (e) => { if (e.colores.length > 14) throw new Error(`${e.nombre}: el panel admite 14 colores`); return e.colores.length > 6; };
+const movil = (e) => { if (e.medidas_mm.alto_sin_tapa && (muchos(e) || e.colores.length < 2)) throw new Error(`${e.nombre}: el interruptor de la tapa cabe con 2 a 6 colores`); return !!e.medidas_mm.alto_sin_tapa; };
 const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find((r) => r && existsSync(r));
 if (!chrome) throw new Error('No encontre Chrome ni Edge. Indica la ruta en la variable CHROME.');
@@ -51,7 +54,7 @@ function cerrar(archivos) {
 function materiales(usdc) {
   const r = new USDCParser().parseData(usdc.buffer.slice(usdc.byteOffset, usdc.byteOffset + usdc.length)).specsByPath, s = {};
   for (const [ruta, { fields }] of Object.entries(r)) {
-    const q = ruta.match(/^\/root\/_materials\/((tapa|valvula|tubo|vidrio)\w*)\/Principled_BSDF\.inputs:(diffuseColor|metallic|roughness|ior)$/);
+    const q = ruta.match(/^\/root\/_materials\/((tapa|valvula|tubo|vidrio|cuerpo)\w*)\/Principled_BSDF\.inputs:(diffuseColor|metallic|roughness|ior)$/);
     if (!q) continue;
     s[q[2]] ??= { nombre: q[1], valores: {} };
     if (fields.default !== undefined) s[q[2]].valores[q[3]] = fields.default;
@@ -167,9 +170,9 @@ async function rotulos(e, trabajo) {
   const fuentes = [[300, 'light'], [400, 'regular'], [500, 'medium']].map(([p, n]) => `@font-face{font-family:C;font-weight:${p};src:url('${pathToFileURL(join(WEB, `public/fuentes/clash-grotesk-${n}.woff2`)).href}')}`).join('');
   const paneles = muchos(e) ? caja(0, 0, 1000, 570, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><u>Toca un color</u>`, 'background:#fff')
     + e.colores.map((c, i) => caja(1020, i * 80, 580, 70, `<em style="right:4px;top:11px;font-size:38px">${c.nombre}</em>`, 'background:#fff')).join('')
-    : e.colores.map((c, i) => caja((i % 2) * 1020, (i >> 1) * 420, 1000, 420, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><em>${c.nombre}</em>${e.colores.length > 1 ? '<u>Toca un color</u>' : ''}`, 'background:#fff')).join('');
-  const inter = [1, 0].map((si, i) => caja(i * 400, 1280, 400, 90, `<s>Medidas</s><i class="${si ? 'si' : ''}"></i>`, 'background:#fff')).join('');
-  const medidas = ['alto', 'ancho', 'fondo'].map((m, i) => caja(i * 400, 1360, 260, 70, `<q>${m[0].toUpperCase() + m.slice(1)} <strong>${cm(e.medidas_mm[m])}</strong></q>`, 'background:#fff')).join('');
+    : e.colores.map((c, i) => caja((i % 2) * 1020, (i >> 1) * 420, 1000, 420, `<b>${e.nombre}${e.capacidad_ml ? `<small> ${e.capacidad_ml} ml</small>` : ''}</b><em>${c.nombre}</em>${e.colores.length > 1 && !movil(e) ? '<u>Toca un color</u>' : ''}`, 'background:#fff')).join('');
+  const inter = ['Medidas', ...(movil(e) ? ['Tapa'] : [])].flatMap((n) => [[n, 1], [n, 0]]).map(([n, si], i) => caja(i * 400, 1280, 400, 90, `<s>${n}</s><i class="${si ? 'si' : ''}"></i>`, 'background:#fff')).join('');
+  const medidas = ['alto', 'ancho', 'fondo', ...(movil(e) ? ['alto_sin_tapa'] : [])].map((m, i) => caja(i * 400, 1360, 260, 70, `<q>${m[0].toUpperCase() + m.slice(1).replace('_sin_tapa', '')} <strong>${cm(e.medidas_mm[m])}</strong></q>`, 'background:#fff')).join('');
   const claro = (h) => [1, 3, 5].every((k) => parseInt(h.slice(k, k + 2), 16) > 200), vidrio = (a, b, c) => muchos(e) && claro(b) && claro(c) ? [a, '#b4c5ca', '#8da3aa'] : [a, b, c]; // junto a los pintados, el transparente se perderia sobre el blanco
   const muestras = e.colores.map(({ muestra }, i) => [...vidrio(...muestra), i]).map(([a, b, c, i]) => caja(i * 140, 1460, 120, 120, '', `background:linear-gradient(${a} 34%,${b} 34%,${c})`)).join('');
   const html = join(trabajo, 'rotulos.html'), png = join(trabajo, 'rotulos.png');
@@ -182,35 +185,42 @@ q{quotes:none;display:grid;grid-auto-flow:column;gap:10px;place-content:center;h
   return sharp(png).removeAlpha().png({ compressionLevel: 9 }).toBuffer();
 }
 
-function escena(e, porColor, inicial) {
+function escena(e, porColor, inicial, conTapa = true) {
   const ids = e.colores.map((c) => c.id), clave = (c) => 'color_' + c.replace(/\W/g, '_'), grupo = (c) => `${S0}/${clave(c)}`;
   const varios = ids.length > 1;           // con un solo color no hay botones que tocar
-  const { alto, ancho, fondo } = e.medidas_mm, doble = muchos(e), PANEL_ = doble ? GRANDE : PANEL, fila = doble ? Math.ceil(ids.length / 2) : ids.length;
+  const { alto, ancho, fondo } = e.medidas_mm, doble = muchos(e), quita = movil(e), PANEL_ = doble ? GRANDE : PANEL, fila = doble ? Math.ceil(ids.length / 2) : ids.length;
   const bx = (i) => (i % fila - ((doble && i >= fila ? ids.length - fila : fila) - 1) / 2) * (doble ? 13.5 : 15), by = (i) => doble ? (i < fila ? 7.5 : -7.5) : 0, x = ancho / 2, z = fondo / 2;
   const enPanel = (c) => ` def Xform "Lamina" {\n  double3 xformOp:translate = ${v3([0, PANEL_.y, PANEL_.z])}\n  float xformOp:rotateX = ${PANEL_.giro}\n  uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateX"]\n${c} }\n`;
   // Los colores con vidrio comparten la malla del primero y solo cambian sus materiales. Los que traen varias texturas van completos.
   const comun = ids.find((c) => porColor[c].textura), M = porColor[comun]?.mat;
-  const cambiar = (c) => c === comun || !porColor[c].textura ? '' : `  over "_materials" {\n${['tapa', 'valvula', 'tubo', 'vidrio'].map((q) => {
+  const cambiar = (c) => c === comun || !porColor[c].textura ? '' : `  over "_materials" {\n${['tapa', 'valvula', 'tubo', 'vidrio', 'cuerpo'].filter((q) => M[q]).map((q) => {
     const v = Object.entries(porColor[c].mat[q].valores).map(([k, n]) => `     ${k === 'diffuseColor' ? 'color3f' : 'float'} inputs:${k} = ${Array.isArray(n) || ArrayBuffer.isView(n) ? `(${[...n].map(f).join(', ')})` : f(n)}`).join('\n');
-    return `   over "${M[q].nombre}" {\n    over "Principled_BSDF" {\n${v}\n    }\n${q === 'vidrio' ? `    over "Image_Texture" {\n     asset inputs:file = @./textures/${porColor[c].textura}@\n    }\n` : ''}   }\n`;
+    return `   over "${M[q].nombre}" {\n    over "Principled_BSDF" {\n${v}\n    }\n${/vidrio|cuerpo/.test(q) ? `    over "Image_Texture" {\n     asset inputs:file = @./textures/${porColor[c].textura}@\n    }\n` : ''}   }\n`;
   }).join('')}  }\n`;
+  const fuera = (n) => `  over "${n}" (\n   active = false\n  ) {\n  }\n`;
   const colores = ids.map((c, i) => `def Xform "${clave(c)}" {
  def Xform "Envase" (\n  prepend references = @./${porColor[c].textura ? comun : c}.usdc@</root>\n ) {
-${cambiar(c)} }
+${cambiar(c)}${quita ? fuera('tapa') : ''} }
 ${enPanel((doble ? placa('nombre', 16.6, 20.8, .3, 58, 7, 1, 'rotulos', [1020, i * 80, 580, 70]) : placa('fondo', 0, 0, 0, PANEL.w, PANEL.h, 6, 'rotulos', [(i % 2) * 1020, (i >> 1) * 420, 1000, 420])) + (varios ? aro('aro', bx(i), by(i), .5, 6.7, 7.5, 'acento') : ''))}}\n`).join('');
+  // La tapa que se quita es una sola para todos los colores: el mismo modelo, sin sus demas piezas.
+  const suelta = quita ? `def Xform "Tapa" (\n prepend references = @./${comun}.usdc@</root>\n) {\n${['cuerpo', 'tubo', 'valvula'].map(fuera).join('')}}\n` : '';
   const botones = (doble ? placa('fondo', 0, 0, 0, GRANDE.w, GRANDE.h, 6, 'rotulos', [0, 0, 1000, 570]) : '') + (varios ? ids : []).map((c, i) => `def Xform "boton_${clave(c)}" {\n  double3 xformOp:translate = ${v3([bx(i), by(i), .3])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${gota('gota', 5.6, 2.2, 'muestras', [i * 140, 1460, 120])}}\n`).join('')
-    + [['si', 0], ['no', 400]].map(([n, u]) => `def Xform "medidas_${n}" {\n${placa('interruptor', 28, doble ? -21.5 : -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('');
+    + [['si', 0], ['no', 400]].map(([n, u]) => `def Xform "medidas_${n}" {\n${placa('interruptor', 28, doble ? -21.5 : -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('')
+    + (quita ? [['si', 800], ['no', 1200]] : []).map(([n, u]) => `def Xform "tapa_${n}" {\n${placa('interruptor', -28, -14, .8, 40, 9, 4, 'rotulos', [u, 1280, 400, 90])}}\n`).join('');
   const aire = 8, t = 2.5, lx = -x - aire, az = z + aire, fx = x + aire;
-  const lineas = [
-    ['alto', [lx, 0, z], [lx, alto, z], 0], ['ancho', [-x, .4, az], [x, .4, az], 2], ['fondo', [fx, .4, -z], [fx, .4, z], 0],
-  ].map(([n, a, b, eje]) => { const s = [0, 0, 0]; s[eje] = t; const mas = (p, k) => p.map((q, i) => q + k * s[i]); return barra(n, a, b) + barra(`${n}_a`, mas(a, -1), mas(a, 1)) + barra(`${n}_b`, mas(b, -1), mas(b, 1)); }).join('');
+  const trazar = (l) => l.map(([n, a, b, eje]) => { const s = [0, 0, 0]; s[eje] = t; const mas = (p, k) => p.map((q, i) => q + k * s[i]); return barra(n, a, b) + barra(`${n}_a`, mas(a, -1), mas(a, 1)) + barra(`${n}_b`, mas(b, -1), mas(b, 1)); }).join('');
+  const lineas = trazar([['alto', [lx, 0, z], [lx, alto, z], 0], ['ancho', [-x, .4, az], [x, .4, az], 2], ['fondo', [fx, .4, -z], [fx, .4, z], 0]]);
   const etiqueta = (n, i, cx, cy, cz) => `def Xform "etiqueta_${n}" {\n  double3 xformOp:translate = ${v3([cx, cy, cz])}\n  uniform token[] xformOpOrder = ["xformOp:translate"]\n${placa('placa', 0, 0, 0, 27, 7.27, 3.5, 'rotulos', [i * 400, 1360, 260, 70])}}\n`;
-  const medidas = `def Xform "medidas" {\n${lineas}${etiqueta('alto', 0, lx, alto / 2, z + .6)}${etiqueta('ancho', 1, 0, 4.4, az + .6)}${etiqueta('fondo', 2, fx + 9, 4.4, 0)}}\n`;
+  const todas = `${lineas}${etiqueta('alto', 0, lx, alto / 2, z + .6)}${etiqueta('ancho', 1, 0, 4.4, az + .6)}${etiqueta('fondo', 2, fx + 9, 4.4, 0)}`, bajo = e.medidas_mm.alto_sin_tapa;
+  const medidas = `def Xform "medidas" {\n${quita ? `def Xform "con_tapa" {\n${todas}}\ndef Xform "sin_tapa" {\n${trazar([['alto', [lx, 0, z], [lx, bajo, z], 0]])}${etiqueta('alto', 3, lx, bajo / 2, z + .6)}}\n` : todas}}\n`;
   const L = `${S0}/Botones/Lamina`, si = `${L}/medidas_si`, no = `${L}/medidas_no`, med = `${S0}/medidas`;
-  const conductas = conducta('Inicio', ALINICIO, [{ objetos: [...ids.filter((c) => c !== inicial).map(grupo), no], ver: false }])
+  const puesta = [`${S0}/Tapa`, `${L}/tapa_si`, `${med}/con_tapa`], quitada = [`${L}/tapa_no`, `${med}/sin_tapa`]; // lo que se ve con la tapa y sin ella
+  const conductas = conducta('Inicio', ALINICIO, [{ objetos: [...ids.filter((c) => c !== inicial).map(grupo), no, ...(quita ? conTapa ? quitada : puesta : [])], ver: false }])
     + (varios ? ids : []).map((c) => conducta(`Elegir_${clave(c)}`, alTocar(`${L}/boton_${clave(c)}`), [{ objetos: [grupo(c)], ver: true }, { objetos: ids.filter((q) => q !== c).map(grupo), ver: false }])).join('')
     + conducta('OcultarMedidas', alTocar(si), [{ objetos: [no], ver: true }, { objetos: [med, si], ver: false }])
-    + conducta('MostrarMedidas', alTocar(no), [{ objetos: [med, si], ver: true }, { objetos: [no], ver: false }]);
+    + conducta('MostrarMedidas', alTocar(no), [{ objetos: [med, si], ver: true }, { objetos: [no], ver: false }])
+    + (quita ? conducta('QuitarTapa', alTocar(`${L}/tapa_si`), [{ objetos: quitada, ver: true }, { objetos: puesta, ver: false }])
+      + conducta('PonerTapa', alTocar(`${L}/tapa_no`), [{ objetos: puesta, ver: true }, { objetos: quitada, ver: false }]) : '');
   const conTextura = (n, entrada, extra) => `def Material "${n}" {
  token outputs:surface.connect = </Root/Materials/${n}/Superficie.outputs:surface>
  def Shader "Superficie" {
@@ -266,7 +276,7 @@ def Xform "Scene" (
 ) {
  token preliminary:anchoring:type = "plane"
  token preliminary:planeAnchoring:alignment = "horizontal"
-${colores}def Xform "Botones" {
+${colores}${suelta}def Xform "Botones" {
 ${enPanel(botones)}}
 ${medidas}def Scope "Behaviors" {
 ${conductas}}
@@ -281,7 +291,7 @@ ${conTextura('rotulos', 'emissiveColor', '  color3f inputs:diffuseColor = (0, 0,
 const formato = (t) => t.replace(/^( *)(\)|(?:def|over) .*) \{$/gm, '$1$2\n$1{'); // cada llave en su linea
 const trabajo = mkdtempSync(join(tmpdir(), 'panel-ar-'));
 try {
-  for (const archivo of readdirSync(DATOS).filter((n) => n.endsWith('.json'))) {
+  for (const archivo of readdirSync(DATOS).filter((n) => n.endsWith('.json') && (!SOLO.length || SOLO.includes(n.slice(0, -5))))) {
     const id = archivo.slice(0, -5), e = JSON.parse(readFileSync(join(DATOS, archivo), 'utf8')), carpeta = join(WEB, 'public/modelos', id), salida = join(carpeta, 'panel');
     const porColor = {}, texturas = [], modelos = [];
     for (const { id: c } of e.colores) {
@@ -303,9 +313,9 @@ try {
     }
     const imagen = await rotulos(e, trabajo);
     mkdirSync(salida, { recursive: true });
-    for (const { id: c } of e.colores) {
-      const b = cerrar([['escena.usda', Buffer.from(formato(escena(e, porColor, c)))], ...modelos.map(([n, d]) => [n, d]), ['textures/rotulos.png', imagen], ...texturas.map(([n, d]) => [n, d])]);
-      writeFileSync(join(salida, `${c}.usdz`), b); console.log('OK', `${id}/panel/${c}.usdz`, (b.length / 1e6).toFixed(1), 'MB');
+    for (const { id: c } of e.colores) for (const con of movil(e) ? [true, false] : [true]) {
+      const n = con ? c : `${c}_sin-tapa`, b = cerrar([['escena.usda', Buffer.from(formato(escena(e, porColor, c, con)))], ...modelos.map(([n, d]) => [n, d]), ['textures/rotulos.png', imagen], ...texturas.map(([n, d]) => [n, d])]);
+      writeFileSync(join(salida, `${n}.usdz`), b); console.log('OK', `${id}/panel/${n}.usdz`, (b.length / 1e6).toFixed(1), 'MB');
     }
   }
 } finally { try { rmSync(trabajo, { recursive: true, force: true }); } catch { /* lo limpia el sistema */ } }

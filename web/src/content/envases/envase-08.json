@@ -1,0 +1,52 @@
+{
+ "nombre": "Ibiza",
+ "enlace": "ibiza-250",
+ "orden": 8,
+ "capacidad_ml": 250,
+ "medidas_mm": {
+  "alto": 178,
+  "ancho": 59,
+  "fondo": 59,
+  "alto_sin_tapa": 165,
+  "tapa": 59
+ },
+ "textura_intacta": true,
+ "colores": [
+  {
+   "id": "rosa",
+   "nombre": "Rosado",
+   "muestra": [
+    "#ecedeb",
+    "#e9ccd2",
+    "#dda9b8"
+   ]
+  },
+  {
+   "id": "rojo",
+   "nombre": "Rojo",
+   "muestra": [
+    "#ecedeb",
+    "#d8502a",
+    "#c23a1c"
+   ]
+  },
+  {
+   "id": "lila",
+   "nombre": "Lila",
+   "muestra": [
+    "#ecedeb",
+    "#b3a6d6",
+    "#9484c4"
+   ]
+  },
+  {
+   "id": "amarillo",
+   "nombre": "Amarillo",
+   "muestra": [
+    "#ecedeb",
+    "#e0b21a",
+    "#cf9606"
+   ]
+  }
+ ]
+}

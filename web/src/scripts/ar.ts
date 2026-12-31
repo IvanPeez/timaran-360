@@ -21,6 +21,7 @@ export function iniciarAR(app: HTMLElement) {
   const visor = app.querySelector<HTMLElement>('#visor')!, tarjeta = app.querySelector<HTMLElement>('.tarjeta')!;
   const guia = app.querySelector<HTMLElement>('#guia-ar')!, sitio = document.createComment('tarjeta');
   const rotulo = app.querySelector<HTMLElement>('#escala')!, sitioRotulo = document.createComment('escala');
+  const tapa = app.querySelector<HTMLElement>('#tapa'), sitioTapa = document.createComment('tapa'); // solo si se quita
   let reloj = 0, previo = 100, buscando = 0;
 
   const mv = visor as ModelViewerElement, mensaje = app.querySelector<HTMLElement>('#mensaje-camara')!;
@@ -30,7 +31,7 @@ export function iniciarAR(app: HTMLElement) {
   const panelIphone = () => {
     const d = JSON.parse(app.dataset.visor!) as { modelos: string; colores: { id: string }[] };
     const pedido = new URLSearchParams(location.search).get('color');
-    return `${d.modelos}panel/${(d.colores.find((c) => c.id === pedido) ?? d.colores[0]).id}.usdz`;
+    return `${d.modelos}panel/${(d.colores.find((c) => c.id === pedido) ?? d.colores[0]).id}${app.dataset.sinTapa === undefined ? '' : '_sin-tapa'}.usdz`;
   };
   /** iPhone, si tocan antes de que cargue el 3D: Quick Look se abre con un enlace comun que lleve una imagen. */
   const abrirDirecto = () => { const a = document.createElement('a'); a.rel = 'ar'; a.href = panelIphone(); a.append(document.createElement('img')); a.click(); };
@@ -115,6 +116,7 @@ export function iniciarAR(app: HTMLElement) {
     };
     if (app.dataset.entrada !== undefined) adelantar(0); // desde el catalogo, el AR es lo primero
     let primera = true; // al probar varios colores solo se descarga el ultimo
+    app.addEventListener('tapa', () => adelantar());
     visor.addEventListener('load', () => { adelantar(primera ? 1500 : 4000); primera = false; });
   }
 
@@ -145,6 +147,7 @@ export function iniciarAR(app: HTMLElement) {
       tarjeta.classList.add('interactive'); // tocar la tarjeta no mueve el envase
       rotulo.before(sitioRotulo);
       visor.append(tarjeta, rotulo);
+      if (tapa) { tapa.before(sitioTapa); tapa.dataset.ar = ''; tapa.classList.add('interactive'); visor.append(tapa); }
       previo = 100; clearInterval(reloj); reloj = window.setInterval(vigilar, 80);
     } else if (status === 'object-placed') {
       clearTimeout(buscando);
@@ -153,6 +156,7 @@ export function iniciarAR(app: HTMLElement) {
       delete tarjeta.dataset.ar; tarjeta.classList.remove('interactive');
       clearInterval(reloj); clearTimeout(buscando);
       sitio.replaceWith(tarjeta); sitioRotulo.replaceWith(rotulo);
+      if (tapa) { delete tapa.dataset.ar; tapa.classList.remove('interactive'); sitioTapa.replaceWith(tapa); }
     }
   });
 }

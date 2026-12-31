@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ibiza: prueba de los modelos finales</title>
+<link rel="icon" href="data:,">
+<script type="module" src="/model-viewer.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden;font:16px/1.4 system-ui,sans-serif;color:#23212b;background:linear-gradient(#ebe9e4 60%,#d8d4cb)}
+model-viewer{width:100%;height:100%;min-width:0;min-height:0;--poster-color:transparent}
+.panel{background:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+p{margin:0;text-align:center}
+button{min-height:48px;padding:0 14px;border:1px solid #b9b6c2;border-radius:10px;background:#fff;color:#23212b;font:600 16px system-ui,sans-serif}
+button[aria-pressed=true]{border-color:#23212b;box-shadow:inset 0 0 0 1px #23212b}
+#ar{max-width:460px;width:100%;margin:auto;border:0;background:#23212b;color:#fff}
+</style>
+</head>
+<body>
+<model-viewer id="v" src="ibiza_lila.glb" ios-src="ibiza_lila.usdz" alt="Envase Ibiza de 250 ml en 3D" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls touch-action="none" camera-target="0m 0.089m 0m" camera-orbit="20deg 80deg 0.6m" field-of-view="24deg" shadow-intensity="0.6" environment-image="neutral" tone-mapping="neutral"><span slot="ar-button"></span></model-viewer>
+<div class="panel">
+<div class="fila" id="colores"></div>
+<div class="fila"><button id="tapa">Quitar tapa</button></div>
+<button id="ar">Ver en mi mesa</button>
+<p id="nota">Página de prueba.</p>
+</div>
+<script>
+const $ = (s) => document.querySelector(s), v = $('#v'), nota = $('#nota'), nombres = { rosa: 'Rosado', rojo: 'Rojo', lila: 'Lila', amarillo: 'Amarillo' };
+let color = 'lila', puesta = true;
+function poner() {
+  const f = `ibiza_${color}${puesta ? '' : '_sin-tapa'}`; v.src = f + '.glb'; v.iosSrc = f + '.usdz';
+  $('#tapa').textContent = puesta ? 'Quitar tapa' : 'Poner tapa';
+  for (const b of $('#colores').children) b.setAttribute('aria-pressed', b.dataset.color === color);
+}
+for (const [id, n] of Object.entries(nombres)) { const b = document.createElement('button'); b.dataset.color = id; b.textContent = n; b.onclick = () => { color = id; poner(); }; $('#colores').append(b); }
+$('#tapa').onclick = () => { puesta = !puesta; poner(); }; poner();
+v.addEventListener('error', () => nota.textContent = 'No se pudo cargar. Revisa la wifi y recarga la página.');
+$('#ar').onclick = () => v.canActivateAR ? v.activateAR() : nota.textContent = 'Este equipo no permite el AR. Ábrelo en el celular.';
+</script>
+</body>
+</html>

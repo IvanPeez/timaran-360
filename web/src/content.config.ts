@@ -15,6 +15,7 @@ const envases = defineCollection({
     capacidad_ml: z.number().optional(),
     medidas_mm: z.object({
       alto: z.number(), ancho: z.number(), fondo: z.number(),
+      alto_sin_tapa: z.number().optional().describe('si esta, la tapa se quita y se pone con un boton, y hay un <color>_sin-tapa.glb'),
       tapa: z.number().optional(), boquilla: z.number().optional(), panel_ancho: z.number().optional(), panel_alto: z.number().optional(), // no todos los envases tienen tapa, boquilla a la vista o panel
     }),
     textura_intacta: z.boolean().optional().describe('vidrio liso: el archivo de iPhone lleva su textura sin reducir tonos, para que no salga moteado'),

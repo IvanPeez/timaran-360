@@ -46,6 +46,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
       <img src={`${RAIZ}marca/logo.svg`} alt="" width="133" height="40" />
     </a>
     <div class="botones">
+    {m.alto_sin_tapa && <button type="button" class="vidrio tapa" id="tapa" data-flota="boton" hidden>Quitar tapa</button>}
     <button type="button" class="vidrio redondo abrir" id="usar-camara" data-flota="boton" aria-label="Ver sobre la cámara" hidden>
       <Icono nombre="camara" /><Icono nombre="cerrar" /><span>Cámara</span>
     </button>
@@ -99,7 +100,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
       </div>}
       <div role="tabpanel" id="panel-medidas" aria-labelledby="tab-medidas" data-activo={variosColores ? undefined : ''}>
         <dl>
-          <div><dt>Alto</dt><dd>{cm(m.alto)}</dd></div>
+          <div><dt>Alto</dt><dd id="alto">{cm(m.alto)}</dd></div>
           <div><dt>Ancho</dt><dd>{cm(m.ancho)}</dd></div>
           <div><dt>Fondo</dt><dd>{cm(m.fondo)}</dd></div>
           {m.tapa && <div><dt>Tapa</dt><dd>{cm(m.tapa)}</dd></div>}
@@ -255,11 +256,15 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
   .escena :global(.tenue) { opacity: 0; }
   .escena :global(.cota.tenue) { scale: .92; }
   .escena :global(.oculto) { visibility: hidden; }
+  /* Quitar y poner la tapa: debajo de los controles; en escritorio, en su misma fila. En el AR de Android pasa arriba a la izquierda (scripts/ar.ts). */
+  .tapa { position: absolute; z-index: 1; top: calc(100% + var(--s4)); right: var(--s4); min-width: 7.2em; min-height: var(--tap); padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); font-size: var(--fs-small); font-weight: 500; white-space: nowrap; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: scale var(--dur-press) var(--ease-out); }
+  .tapa:active { scale: .97; }
+  .tapa[data-ar] { --glass: var(--glass-camara); top: max(var(--s4), env(safe-area-inset-top)); right: auto; left: var(--s4); }
   .escala { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: var(--s2) var(--s4); border-radius: var(--r-pill); background: var(--color-bg-2); font-weight: 500; font-variant-numeric: tabular-nums; pointer-events: none; transition: opacity var(--dur-fast) ease-out, scale var(--dur-fast) var(--ease-out); }
   .escala:global(.tenue) { scale: .92; }
 
   /* Entrada desde el catalogo: el envase y un solo boton. Lo demas llega al salir de ella. */
-  .app[data-entrada] :is(.barra, .paneles, .cotizar, .modo, .interruptor, .referencia, #lineas), .app[data-camara] .referencia, .app[data-entrada] .escena :global(.cota), .app:not([data-entrada]) .ver3d { display: none; }
+  .app[data-entrada] :is(.tapa, .barra, .paneles, .cotizar, .modo, .interruptor, .referencia, #lineas), .app[data-camara] .referencia, .app[data-entrada] .escena :global(.cota), .app:not([data-entrada]) .ver3d { display: none; }
   .app[data-entrada] .boton { min-height: 56px; font-size: var(--fs-body); }
   .app[data-entrada] #aviso { display: block; order: -1; }
   .app[data-entrada] .titulo { order: -2; }
@@ -369,6 +374,7 @@ const nube = { puntos: (puntos as Record<string, string>)[envase.id], alto: m.al
     .app { display: block; padding: 0; }
     header { padding: var(--s6) var(--s7) 0; }
     .escena { position: absolute; inset: 0; }
+    .tapa:not([data-ar]) { position: static; }
     .barra, .tarjeta { position: absolute; z-index: 1; top: 0; bottom: 0; height: fit-content; margin: auto 0; }
 
     .barra { left: var(--s7); grid-auto-flow: row; grid-auto-rows: 1fr; gap: var(--s1); padding: var(--s2); border-radius: var(--r-panel); transform: perspective(1100px) rotateY(7deg); }
