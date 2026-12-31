@@ -16,8 +16,8 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Cuarto envase: Cintura, de 30 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-04` y su estado está en `envases/envase-04/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
 - Quinto envase: Bala, de 30 ml, con 14 colores: seis transparentes y ocho pintados. Su identificador es `envase-05` y su estado está en `envases/envase-05/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
 - Sexto envase: Cartier, de 30 ml, con los mismos 14 colores. Su identificador es `envase-06` y su estado está en `envases/envase-06/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
-- Séptimo envase: Vale, de 50 ml, con siete colores: los seis del Vale de 100 ml y cristal con tapa rose gold. Su identificador es `envase-07`, su referencia `vale-50` y su estado está en `envases/envase-07/BRIEF.md`. Está en la web local; falta aprobar la fase 6 y publicarlo.
-- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado, Cintura, Bala y Cartier.
+- Séptimo envase: Vale, de 50 ml, con siete colores: los seis del Vale de 100 ml y cristal con tapa rose gold. Su identificador es `envase-07`, su referencia `vale-50` y su estado está en `envases/envase-07/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 31-12-2026.
+- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado, Cintura, Bala, Cartier y Vale de 50 ml.
 
 ### Pendiente
 - Confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
@@ -25,6 +25,7 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Probar en un iPhone y en un Android el QR y la realidad aumentada de Bala y Cartier, sobre todo el panel de iPhone con dos filas de colores.
 - Confirmar el nombre comercial de Corrugado y Cintura antes de imprimir: va en la dirección del QR.
 - Medir el ancho y el fondo de la base de Corrugado y Cintura; hoy están estimados con fotos.
+- Probar en un iPhone y en un Android el QR y la realidad aumentada del Vale de 50 ml: tamaño, que quede fijo y el rosa en iPhone, que sale más intenso.
 
 ## Continuar en otro equipo
 1. Instala Git, Node.js 22 o superior, Python 3 y Claude Code. Blender 5.1 o superior solo hace falta para cambiar el modelo.
