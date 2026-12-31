@@ -4,7 +4,7 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 
 - `BRIEF.md`: modelo 3D. `PROJECT_BRIEF.md`: aplicación web. `CLAUDE.md`: reglas de trabajo.
 
-## Estado (30 de diciembre de 2026)
+## Estado (31 de diciembre de 2026)
 - Modelo 3D de Vale: fases 1 a 5 aprobadas. Última versión: `blender/envase_v05.blend`, con seis colores.
 - Página de prueba con colores, medidas y botón de AR: aprobada. Copia intacta en `export/aprobado_v05/`.
 - Aplicación web: fases W1 a W4 aprobadas. W5: el AR con panel quedó aprobado en iPhone y el modo cámara se retiró de la vista. W6 (revisión) hecha. W7 (publicación): la app está publicada desde el 29-12-2026; faltan las pruebas de la lista "Pendiente".
@@ -16,6 +16,7 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Cuarto envase: Cintura, de 30 ml, solo cristal transparente, sin tapa ni válvula. Su identificador es `envase-04` y su estado está en `envases/envase-04/BRIEF.md`. Sus seis fases están aprobadas y está en la web local y en la página de prueba desde el 29-12-2026.
 - Quinto envase: Bala, de 30 ml, con 14 colores: seis transparentes y ocho pintados. Su identificador es `envase-05` y su estado está en `envases/envase-05/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
 - Sexto envase: Cartier, de 30 ml, con los mismos 14 colores. Su identificador es `envase-06` y su estado está en `envases/envase-06/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
+- Séptimo envase: Vale, de 50 ml, con siete colores: los seis del Vale de 100 ml y cristal con tapa rose gold. Su identificador es `envase-07`, su referencia `vale-50` y su estado está en `envases/envase-07/BRIEF.md`. Está en la web local; falta aprobar la fase 6 y publicarlo.
 - La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado, Cintura, Bala y Cartier.
 
 ### Pendiente

@@ -1,0 +1,148 @@
+{
+ "nota": "Azul medido en las fotos de este envase. Los demas colores son los aprobados del Vale de 100 ml, con las alturas ajustadas a este vidrio; la tapa rose gold sale de referencias/09. El tinte es la parte de luz (lineal) que deja pasar cada capa de vidrio pintado, por altura en mm.",
+ "vidrio_tinte": [
+  [1.7, 0.89, 0.9, 0.97],
+  [11.7, 0.89, 0.9, 0.97],
+  [21.7, 0.676, 0.709, 0.96],
+  [30, 0.624, 0.659, 0.95],
+  [38.4, 0.502, 0.557, 0.93],
+  [48.4, 0.4, 0.451, 0.92],
+  [58.4, 0.4, 0.451, 0.9],
+  [64, 0.25, 0.28, 0.89],
+  [68, 0.2, 0.22, 0.88]
+ ],
+ "vidrio_ior": 1.5,
+ "vidrio_canto_mm": 0.6,
+ "tapa_color": [0.004, 0.004, 0.006],
+ "tapa_rugosidad": 0.06,
+ "valvula_color": [0.8, 0.8, 0.82],
+ "valvula_rugosidad": 0.35,
+ "tubo_color": [0.9, 0.9, 0.93],
+ "tubo_rugosidad": 0.25,
+ "variantes": {
+  "azul": {
+   "nombre": "Azul",
+   "tinte": null,
+   "pared": [0.13, 0.11, 0.62, 0.72]
+  },
+  "negro": {
+   "nombre": "Negro",
+   "opaco": [0.005, 0.005, 0.006],
+   "tapa": [
+    [0.004, 0.004, 0.005],
+    0,
+    0.1
+   ]
+  },
+  "rosa": {
+   "nombre": "Rosa",
+   "tinte": [
+    [1.7, 0.95, 0.72, 0.8],
+    [13.4, 0.955, 0.79, 0.85],
+    [25.2, 0.96, 0.86, 0.89],
+    [46.2, 0.96, 0.86, 0.89],
+    [58.8, 0.955, 0.8, 0.86],
+    [68, 0.95, 0.72, 0.8]
+   ],
+   "tapa": [
+    [0.84, 0.45, 0.56],
+    1,
+    0.16
+   ],
+   "sombra": [1, 0.74, 0.82],
+   "interior": [0.9, 0.62, 0.7],
+   "plastico": [0.72, 0.5, 0.56],
+   "fuerza": 0.95,
+   "pared": [0.8, 0.3, 0.42, 0.6]
+  },
+  "cristal-dorado": {
+   "nombre": "Cristal con tapa dorada",
+   "horneado": "cristal",
+   "tapa": [
+    [0.95, 0.72, 0.05],
+    1,
+    0.12
+   ],
+   "tinte": [
+    [1.7, 0.97, 0.97, 0.975],
+    [68, 0.97, 0.97, 0.975]
+   ],
+   "sombra": [0.98, 0.99, 1],
+   "interior": [0.88, 0.88, 0.9],
+   "plastico": [0.7, 0.7, 0.73],
+   "fuerza": 0.85,
+   "contorno": 1.5,
+   "sombra_minima": 0.3,
+   "atras": 0.55,
+   "pared": [0.45, 0.47, 0.52, 0.45]
+  },
+  "cristal-plata": {
+   "nombre": "Cristal con tapa plateada",
+   "horneado": "cristal",
+   "tapa": [
+    [0.9, 0.9, 0.92],
+    1,
+    0.12
+   ],
+   "tinte": [
+    [1.7, 0.97, 0.97, 0.975],
+    [68, 0.97, 0.97, 0.975]
+   ],
+   "sombra": [0.98, 0.99, 1],
+   "interior": [0.88, 0.88, 0.9],
+   "plastico": [0.7, 0.7, 0.73],
+   "fuerza": 0.85,
+   "contorno": 1.5,
+   "sombra_minima": 0.3,
+   "atras": 0.55,
+   "pared": [0.45, 0.47, 0.52, 0.45]
+  },
+  "cristal-rosa-dorado": {
+   "nombre": "Cristal con tapa rose gold",
+   "horneado": "cristal",
+   "tapa": [
+    [0.88, 0.47, 0.32],
+    1,
+    0.12
+   ],
+   "tinte": [
+    [1.7, 0.97, 0.97, 0.975],
+    [68, 0.97, 0.97, 0.975]
+   ],
+   "sombra": [0.98, 0.99, 1],
+   "interior": [0.88, 0.88, 0.9],
+   "plastico": [0.7, 0.7, 0.73],
+   "fuerza": 0.85,
+   "contorno": 1.5,
+   "sombra_minima": 0.3,
+   "atras": 0.55,
+   "pared": [0.45, 0.47, 0.52, 0.45],
+   "tapa_liviana": [
+    [0.98, 0.62, 0.48],
+    1,
+    0.12
+   ]
+  },
+  "humo": {
+   "nombre": "Humo",
+   "tinte": [
+    [1.7, 0.96, 0.96, 0.96],
+    [18.5, 0.95, 0.945, 0.94],
+    [28.5, 0.82, 0.8, 0.78],
+    [38.6, 0.66, 0.635, 0.61],
+    [48.7, 0.52, 0.49, 0.465],
+    [58.8, 0.44, 0.415, 0.39],
+    [68, 0.34, 0.32, 0.3]
+   ],
+   "tapa": [
+    [0.58, 0.53, 0.53],
+    1,
+    0.16
+   ],
+   "sombra": [0.95, 0.91, 0.87],
+   "interior": [0.74, 0.72, 0.7],
+   "plastico": [0.55, 0.53, 0.51],
+   "pared": [0.2, 0.18, 0.16, 0.65]
+  }
+ }
+}
