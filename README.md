@@ -17,8 +17,8 @@ Envases de Distribuciones Timarán en 3D y realidad aumentada.
 - Quinto envase: Bala, de 30 ml, con 14 colores: seis transparentes y ocho pintados. Su identificador es `envase-05` y su estado está en `envases/envase-05/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
 - Sexto envase: Cartier, de 30 ml, con los mismos 14 colores. Su identificador es `envase-06` y su estado está en `envases/envase-06/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 30-12-2026.
 - Séptimo envase: Vale, de 50 ml, con siete colores: los seis del Vale de 100 ml y cristal con tapa rose gold. Su identificador es `envase-07`, su referencia `vale-50` y su estado está en `envases/envase-07/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 31-12-2026.
-- Octavo envase: Ibiza, de 250 ml, con cuatro colores y tapa que se quita con un botón. Su identificador es `envase-08`, su referencia `ibiza-250` y su estado está en `envases/envase-08/BRIEF.md`. Sus seis fases están aprobadas; está en local, sin publicar.
-- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado, Cintura, Bala, Cartier y Vale de 50 ml.
+- Octavo envase: Ibiza, de 250 ml, con cuatro colores y tapa que se quita con un botón. Su identificador es `envase-08`, su referencia `ibiza-250` y su estado está en `envases/envase-08/BRIEF.md`. Sus seis fases están aprobadas y está publicado desde el 31-12-2026.
+- La app está en www.timaran.co/360/ y solo se llega con los QR. Tiene a Vale, Rassas, Corrugado, Cintura, Bala, Cartier, Vale de 50 ml e Ibiza.
 
 ### Pendiente
 - Confirmar en un Samsung S22 que en realidad aumentada el envase aparece rápido y queda apoyado en la mesa.
